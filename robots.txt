@@ -1,0 +1,52 @@
+# ============================================================
+# robots.txt for Uri Gavish — urigavish.com
+# Strategy: allow real-time AI search bots (they cite you),
+#            optionally block training scrapers (they copy you)
+# ============================================================
+
+# --- Google (standard + AI overview) ---
+User-agent: Googlebot
+Allow: /
+
+User-agent: Google-Extended
+Allow: /
+
+# --- OpenAI: real-time search (ALLOW — this powers ChatGPT search results) ---
+User-agent: OAI-SearchBot
+Allow: /
+
+User-agent: ChatGPT-User
+Allow: /
+
+# --- Perplexity (ALLOW — highly transparent citations, great for authority) ---
+User-agent: PerplexityBot
+Allow: /
+
+# --- Anthropic / Claude search (ALLOW) ---
+User-agent: Claude-SearchBot
+Allow: /
+
+User-agent: ClaudeBot
+Allow: /
+
+# --- Microsoft / Bing / Copilot ---
+User-agent: Bingbot
+Allow: /
+
+User-agent: msnbot
+Allow: /
+
+# --- Apple ---
+User-agent: Applebot
+Allow: /
+
+# --- OpenAI training scraper (BLOCK — protects your content from bulk training use) ---
+User-agent: GPTBot
+Disallow: /
+
+# --- Common Crawl (BLOCK — open dataset scraped by many AI labs) ---
+User-agent: CCBot
+Disallow: /
+
+# --- Sitemap location (update once your site is live) ---
+Sitemap: https://urigavish.com/sitemap.xml

@@ -10,7 +10,7 @@ import shutil
 
 from build_preview import render as render_homepage
 from structured_data import entity_graph
-from components import platform_links, paragraphs
+from components import platform_links, paragraphs, tiktok_link, contact_section
 
 ROOT = Path(__file__).resolve().parents[1]
 PUBLIC_PDFS = ("writing sample.pdf", "linkedin samples.pdf")
@@ -55,7 +55,7 @@ def header(profile, links, prefix="", current=""):
         '<header class="site-header"><div class="container header-inner">'
         '<a class="wordmark" href="' + prefix + 'index.html">' + html(profile["brand"]) + '</a>'
         '<nav aria-label="ניווט ראשי">' + navigation + '</nav>'
-        '<a class="header-contact" href="mailto:' + html(links["email"]) + '">יצירת קשר</a>'
+        '<a class="header-contact" href="' + ('#contact' if current in ('index.html','intimacy.html') else prefix + 'index.html#contact') + '">יצירת קשר</a>'
         '</div></header>'
     )
 
@@ -110,7 +110,7 @@ def episode_content(episodes):
     return '<section class="episode-list"><h2>פרקי הפודקאסט</h2><ul>' + ''.join(rows) + '</ul></section>'
 
 
-def intimacy_content(profile, links, episodes):
+def intimacy_content(profile, links, episodes, contact, base):
     listening_links = platform_links(links)
     return (
         '<div class="container page-content"><section class="intimacy-intro" aria-labelledby="intimacy-description">'
@@ -120,12 +120,11 @@ def intimacy_content(profile, links, episodes):
         '<section id="podcast" class="page-listening" aria-labelledby="listen-title"><h2 id="listen-title">להאזנה לפודקאסט</h2>'
         '<div class="listen-panel"><h3>איפה נוח לך להאזין?</h3>' + listening_links + '</div></section>' + episode_content(episodes) +
         '<section class="page-tiktok" aria-labelledby="tiktok-title"><p class="eyebrow">ערוץ הטיקטוק</p>'
-        '<h2 id="tiktok-title">שיחות אישיות עם <bdi lang="en" dir="ltr">AI</bdi></h2>'
-        '<p>' + html(profile["brand"]) + '</p>'
-        '<a class="button button-brown" href="' + html(links["tiktok"]) + '">לצפייה בטיקטוק</a></section>'
+        '<h2 id="tiktok-title">' + html(profile["brand"]) + '</h2>'
+        '<p>שיחות אישיות עם <bdi lang="en" dir="ltr">AI</bdi></p>'
+        + tiktok_link(links) + '</section>'
         '<!-- TODO: להוסיף כאן שאלות ותשובות מאושרות (FAQ) לאחר אישור אורי -->'
-        '<section class="page-contact" aria-labelledby="business-title"><h2 id="business-title">לפניות עסקיות ולהזמנת הרצאה</h2>'
-        '<a href="mailto:' + html(links["email"]) + '" dir="ltr">' + html(links["email"]) + '</a></section></div>'
+        + contact_section(links, contact, base, inner=True) + '</div>'
     )
 
 
@@ -178,8 +177,8 @@ def build(output, preview=False):
     output = output.resolve()
     if output == ROOT or output in ROOT.parents:
         raise ValueError("Build output must be a dedicated directory, never the source repository or its ancestors")
-    profile, links, lectures, settings, episodes, publications = [load(name) for name in (
-        "profile", "links", "lectures", "settings", "episodes", "publications"
+    profile, links, lectures, settings, episodes, publications, contact = [load(name) for name in (
+        "profile", "links", "lectures", "settings", "episodes", "publications", "contact"
     )]
     base = settings["base_url"].rstrip("/") + "/"
     parsed_base = urlsplit(base)
@@ -190,7 +189,7 @@ def build(output, preview=False):
         if not path.is_file():
             raise FileNotFoundError("Required public document is missing: " + str(path))
     # A strict allowlist prevents stale or private documents from entering a deployment.
-    allowed = {"index.html", "about.html", "intimacy.html", "cv.html", "publications.html", "docs/index.html", "404.html",
+    allowed = {"index.html", "about.html", "intimacy.html", "cv.html", "publications.html", "docs/index.html", "404.html", "thanks.html",
                "theme.css", "pages.css", "sitemap.xml", "robots.txt", "assets/documents/cv-public.pdf"}
     allowed.update("docs/" + name for name in PUBLIC_PDFS)
     allowed.update("images/" + image.name for image in (ROOT / "assets/images").glob("*.png"))
@@ -224,16 +223,19 @@ def build(output, preview=False):
     schema = structured_data(profile, links, base)
     pages = [
         ("about.html", "אודות", profile["short_he"], about_content(profile, links, lectures), schema),
-        ("intimacy.html", profile["brand"], profile["tagline"], intimacy_content(profile, links, episodes), schema),
+        ("intimacy.html", profile["brand"], profile["tagline"], intimacy_content(profile, links, episodes, contact, base), schema),
         ("cv.html", "קורות חיים", profile["short_he"], cv_content(profile), ""),
         ("publications.html", publications["page_title"], publications["meta_description"], publications_content(publications), ""),
         ("docs/index.html", "מסמכים", "קורות החיים שלי ומסמכים מקוריים.", documents_content(), ""),
+        ("thanks.html", "תודה על הפנייה", "תודה שיצרתם קשר.",
+         '<div class="container page-content page-prose"><p>אשמח להיות בקשר.</p><p><a class="button button-brown" href="index.html">בחזרה לדף הבית</a></p></div>', ""),
         ("404.html", "העמוד לא נמצא", "הכתובת המבוקשת אינה קיימת באתר " + profile["brand"] + ".",
          '<div class="container page-content page-prose"><p>העמוד המבוקש אינו קיים.</p><p><a href="' + html(parsed_base.path) + '">לדף הבית</a></p></div>', ""),
     ]
     public_paths = [""]
     for path, heading, description, content, graph in pages:
         is_not_found = path == "404.html"
+        noindex = path in ("404.html", "thanks.html")
         prefix = parsed_base.path if is_not_found else ("../" if path.startswith("docs/") else "")
         canonical_path = "docs/" if path == "docs/index.html" else path
         title = heading + " | " + profile["brand"]
@@ -244,13 +246,13 @@ def build(output, preview=False):
             "heading": html(heading), "brand": html(profile["brand"]), "prefix": html(prefix),
             "site_header": header(profile, links, prefix, canonical_path), "site_footer": footer(profile, prefix),
             "content": content, "structured_data": graph,
-            "robots": '<meta name="robots" content="noindex, nofollow">' if preview else ('<meta name="robots" content="noindex, follow">' if is_not_found else ""),
+            "robots": '<meta name="robots" content="noindex, nofollow">' if preview else ('<meta name="robots" content="noindex, follow">' if noindex else ""),
         }
         rendered = re.sub(r"\{\{(\w+)\}\}", lambda match: values[match[1]], template)
         if "{{" in rendered:
             raise ValueError("Unresolved template variable in " + path)
         (output / path).write_text(rendered, encoding="utf-8")
-        if not is_not_found:
+        if not noindex:
             public_paths.append(canonical_path)
 
     sitemap = Element("urlset", xmlns="http://www.sitemaps.org/schemas/sitemap/0.9")
@@ -259,7 +261,7 @@ def build(output, preview=False):
     ElementTree(sitemap).write(output / "sitemap.xml", encoding="utf-8", xml_declaration=True)
     (output / "robots.txt").write_text("User-agent: *\nAllow: /\n\nSitemap: " + base + "sitemap.xml\n", encoding="utf-8")
     print("Static site built:", output)
-    print("Public pages:", len(public_paths), "plus a noindex 404 page; public PDF files:", len(source_pdfs))
+    print("Public pages:", len(public_paths), "plus noindex 404 and thanks pages; public PDF files:", len(source_pdfs))
 
 
 if __name__ == "__main__":

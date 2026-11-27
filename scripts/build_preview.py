@@ -3,7 +3,7 @@ from pathlib import Path
 from html import escape
 import argparse, json, re, shutil
 from structured_data import entity_graph
-from components import platform_links, paragraphs
+from components import platform_links, paragraphs, tiktok_link, contact_section
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -19,6 +19,8 @@ def render(output):
     values['theme_color'] = re.search(r'--cream:\s*(#[0-9a-fA-F]{6})', (ROOT/'assets/theme.css').read_text(encoding='utf-8'))[1]
     values['background_paragraphs'] = paragraphs(p['extended_he'])
     values['platform_links'] = platform_links(links)
+    values['tiktok_link'] = tiktok_link(links)
+    values['contact_section'] = contact_section(links, read('contact'), base)
     values['lecture_items'] = ''.join('<li>'+escape(v['he'])+'</li>' for v in lectures)
     approved = [e for e in episodes if e.get('approved') is True]
     values['episodes'] = ''

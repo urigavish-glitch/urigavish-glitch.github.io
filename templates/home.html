@@ -28,7 +28,7 @@
         <a href="#podcast">הפודקאסט</a>
         <a href="#tiktok">טיקטוק</a>
       </nav>
-      <a class="header-contact" href="{{mailto}}">יצירת קשר</a>
+      <a class="header-contact" href="#contact">יצירת קשר</a>
     </div>
   </header>
   <main id="main">
@@ -39,7 +39,7 @@
           <p class="hero-statement">{{tagline}}</p>
           <div class="actions">
             <a class="button button-brown" href="#podcast">להאזנה לפודקאסט</a>
-            <a class="button button-outline" href="{{mailto}}">להזמנת הרצאה</a>
+            <a class="button button-outline" href="#contact">להזמנת הרצאה</a>
           </div>
         </div>
         <img class="brand-art" src="images/artificial-intimacy.png" width="1254" height="1254" alt="" aria-hidden="true" fetchpriority="high">
@@ -54,7 +54,7 @@
           <p class="short-bio">{{short_he}}</p>
           <p>{{about_intro_he}}</p>
           <details class="bio-more"><summary>עוד על הרקע שלי</summary>{{background_paragraphs}}</details>
-          <div class="text-links"><a href="{{linkedin}}" lang="en" dir="ltr">LinkedIn</a><a href="{{mailto}}">ליצירת קשר</a></div>
+          <div class="text-links"><a href="{{linkedin}}" lang="en" dir="ltr">LinkedIn</a><a href="#contact">ליצירת קשר</a></div>
         </div>
       </div>
     </section>
@@ -66,7 +66,7 @@
         <div class="lecture-topics">
           <p class="lecture-leadin">{{lecture_leadin_he}}</p>
           <ul class="lecture-list">{{lecture_items}}</ul>
-          <div class="lecture-booking"><a class="button button-brown" href="{{mailto}}">להזמנת הרצאה</a></div>
+          <div class="lecture-booking"><a class="button button-brown" href="#contact">להזמנת הרצאה</a></div>
         </div>
       </div>
     </section>
@@ -88,15 +88,13 @@
       <div class="container tiktok-grid">
         <div>
           <p class="eyebrow">ערוץ הטיקטוק</p>
-          <h2 id="tiktok-title">שיחות אישיות עם <span lang="en" dir="ltr">AI</span></h2>
-          <p>{{brand}}</p>
+          <h2 id="tiktok-title">{{brand}}</h2>
+          <p>שיחות אישיות עם <span lang="en" dir="ltr">AI</span></p>
         </div>
-        <a class="button button-brown" href="{{tiktok}}">לצפייה בטיקטוק</a>
+        {{tiktok_link}}
       </div>
     </section>
-    <section class="contact">
-      <div class="container contact-inner"><h2>להזמנת הרצאה<br>ולפניות עסקיות</h2><a href="{{mailto}}" dir="ltr">{{email}}</a></div>
-    </section>
+    {{contact_section}}
   </main>
   <footer class="site-footer"><div class="container footer-inner"><span>{{brand}}</span><a href="#main">לראש הדף</a></div></footer>
 </body>

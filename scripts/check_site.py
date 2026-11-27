@@ -11,7 +11,7 @@ class Page(HTMLParser):
         super().__init__(convert_charrefs=True)
         self.ids=set();self.links=[];self.resources=[];self.metas={};self.canonical=None
         self.title='';self.text=[];self.html={};self.english=False;self.graphs=[]
-        self.in_title=False;self.script=None;self.script_text='';self.hidden=0
+        self.in_title=False;self.script=None;self.script_text='';self.hidden=0;self.forms=[];self.inputs={}
         self.feed(text)
     def handle_starttag(self,tag,attrs):
         a=dict(attrs)
@@ -24,6 +24,8 @@ class Page(HTMLParser):
         if tag=='meta':self.metas[a.get('name',a.get('property'))]=a.get('content')
         if tag=='link' and a.get('rel')=='canonical':self.canonical=a.get('href')
         if tag=='a':self.links.append(a.get('href',''))
+        if tag=='form':self.forms.append(a)
+        if tag in ['input','textarea'] and a.get('name'):self.inputs[a['name']]=a
         if tag in ['iframe','video','audio']:raise AssertionError('Embedded media requires explicit review')
         if tag=='img':
             assert 'alt' in a,'Image missing alt text'
@@ -51,7 +53,7 @@ def validate(output):
     profile=json.loads((ROOT/'content/profile.json').read_text(encoding='utf-8'))
     lectures=json.loads((ROOT/'content/lectures.json').read_text(encoding='utf-8'))
     base=settings['base_url'].rstrip('/')+'/'
-    expected=['index.html','about.html','intimacy.html','cv.html','publications.html','docs/index.html','404.html']
+    expected=['index.html','about.html','intimacy.html','cv.html','publications.html','docs/index.html','404.html','thanks.html']
     pages={name:Page((output/name).read_text(encoding='utf-8')) for name in expected}
     titles=set(); permitted={links[k] for k in ['youtube','spotify','apple','tiktok','linkedin']}
     def graph_check(value):
@@ -115,8 +117,20 @@ def validate(output):
     for name in ['index.html','intimacy.html']:
         for k in ['youtube','spotify','apple','tiktok']:
             assert links[k] in pages[name].links,('Missing official URL',name,k)
-        for icon in ['spotify','applepodcasts','youtube']:
+        for icon in ['spotify','applepodcasts','youtube','tiktok']:
             assert 'icons/'+icon+'.svg' in pages[name].resources,('Missing platform logo',name,icon)
+        form=pages[name].forms
+        assert len(form)==1 and form[0]['method']=='POST'
+        assert form[0]['action']=='https://formsubmit.co/'+links['email']
+        fields=pages[name].inputs
+        for field in ['name','email','message']:
+            assert 'required' in fields[field],('Missing required contact field',name,field)
+        assert fields['email']['type']=='email' and fields['phone']['type']=='tel'
+        assert 'required' not in fields['phone'],'Phone must remain optional'
+        assert fields['_next']['value']==base+'thanks.html'
+        assert fields['_captcha']['value']=='false' and '_honey' in fields
+        assert 'מוזמנים גם לפנות אליי ישירות במייל' in pages[name].visible
+    assert 'noindex' in pages['thanks.html'].metas['robots']
     for name in ['index.html','about.html','intimacy.html']:
         assert pages[name].graphs,('Missing structured data',name)
     assert not (output/'articles.html').exists()
@@ -128,6 +142,7 @@ def validate(output):
     assert (output/'assets/documents/cv-public.pdf').is_file()
     assert 'articles/' not in (output/'sitemap.xml').read_text(encoding='utf-8')
     assert '404.html' not in (output/'sitemap.xml').read_text(encoding='utf-8')
+    assert 'thanks.html' not in (output/'sitemap.xml').read_text(encoding='utf-8')
     assert base in (output/'robots.txt').read_text(encoding='utf-8')
     print(f'PASS: {len(pages)} pages; approved text, links, metadata, JSON-LD, originals and privacy checks.')
 

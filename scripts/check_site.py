@@ -100,9 +100,13 @@ def validate(output):
         assert emails<={links['email']},('Private email',name,emails)
         for graph in page.graphs:graph_check(graph)
     about=pages['about.html'].visible
-    for field in ['short_he','about_intro_he','about_outro_he','extended_he','short_en','about_intro_en','about_outro_en']:
+    for field in ['short_he','about_intro_he','about_outro_he','extended_he','lecture_leadin_he','short_en','about_intro_en','about_outro_en','extended_en','lecture_leadin_en']:
         assert ' '.join(profile[field].split()) in about,('Missing approved text',field)
     assert pages['about.html'].english,'English block needs language and direction'
+    for name,page in pages.items():
+        expected_names = 1 if name in ['index.html','about.html'] else 0
+        assert page.visible.count(profile['name_he']) == expected_names,('Repeated visible name',name)
+        assert profile['name_en'] not in page.visible,('Repeated English name',name)
     for lecture in lectures:
         assert lecture['he'] in pages['index.html'].visible
         assert lecture['he'] in about and lecture['en'] in about
@@ -111,6 +115,8 @@ def validate(output):
     for name in ['index.html','intimacy.html']:
         for k in ['youtube','spotify','apple','tiktok']:
             assert links[k] in pages[name].links,('Missing official URL',name,k)
+        for icon in ['spotify','applepodcasts','youtube']:
+            assert 'icons/'+icon+'.svg' in pages[name].resources,('Missing platform logo',name,icon)
     for name in ['index.html','about.html','intimacy.html']:
         assert pages[name].graphs,('Missing structured data',name)
     assert not (output/'articles.html').exists()

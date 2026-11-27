@@ -36,7 +36,6 @@
       <div class="container hero-grid">
         <div class="hero-copy">
           <h1 class="visually-hidden" id="hero-title">{{brand}}</h1>
-          <p class="eyebrow">{{name_he}}</p>
           <p class="hero-statement">{{tagline}}</p>
           <div class="actions">
             <a class="button button-brown" href="#podcast">להאזנה לפודקאסט</a>
@@ -53,8 +52,8 @@
           <p class="eyebrow">נעים להכיר</p>
           <h2 id="about-title">{{name_he}}</h2>
           <p class="short-bio">{{short_he}}</p>
-          <p>{{about_context_he}}</p>
-          <details class="bio-more"><summary>עוד על הרקע שלי</summary><p>{{about_outro_he}}</p></details>
+          <p>{{about_intro_he}}</p>
+          <details class="bio-more"><summary>עוד על הרקע שלי</summary>{{background_paragraphs}}</details>
           <div class="text-links"><a href="{{linkedin}}" lang="en" dir="ltr">LinkedIn</a><a href="{{mailto}}">ליצירת קשר</a></div>
         </div>
       </div>
@@ -63,10 +62,12 @@
       <div class="container lecture-grid">
         <div class="lecture-heading">
           <h2 id="lectures-title">הרצאות</h2>
-          <p>{{lecture_leadin_he}}</p>
-          <a class="button button-brown" href="{{mailto}}">להזמנת הרצאה</a>
         </div>
-        <ul class="lecture-list">{{lecture_items}}</ul>
+        <div class="lecture-topics">
+          <p class="lecture-leadin">{{lecture_leadin_he}}</p>
+          <ul class="lecture-list">{{lecture_items}}</ul>
+          <div class="lecture-booking"><a class="button button-brown" href="{{mailto}}">להזמנת הרצאה</a></div>
+        </div>
       </div>
     </section>
     <section id="podcast" class="podcast" aria-labelledby="podcast-title">
@@ -74,13 +75,11 @@
         <div class="podcast-heading">
           <p class="eyebrow">הפודקאסט</p>
           <h2 id="podcast-title">{{brand}}</h2>
-          <p class="host-name">עם {{name_he}}</p>
+          <p class="podcast-page-link"><a href="intimacy.html">לעמוד אינטימיות מלאכותית</a></p>
         </div>
         <div class="listen-panel">
           <h3>איפה נוח לך להאזין?</h3>
-          <a href="{{spotify}}"><span lang="en" dir="ltr">Spotify</span><span>ספוטיפיי</span></a>
-          <a href="{{apple}}"><span lang="en" dir="ltr">Apple Podcasts</span><span>אפל פודקאסטים</span></a>
-          <a href="{{youtube}}"><span lang="en" dir="ltr">YouTube</span><span>יוטיוב</span></a>
+          {{platform_links}}
         </div>
       </div>
       {{episodes}}
@@ -90,7 +89,7 @@
         <div>
           <p class="eyebrow">ערוץ הטיקטוק</p>
           <h2 id="tiktok-title">שיחות אישיות עם <span lang="en" dir="ltr">AI</span></h2>
-          <p>{{brand}} · {{name_he}}</p>
+          <p>{{brand}}</p>
         </div>
         <a class="button button-brown" href="{{tiktok}}">לצפייה בטיקטוק</a>
       </div>
@@ -99,6 +98,6 @@
       <div class="container contact-inner"><h2>להזמנת הרצאה<br>ולפניות עסקיות</h2><a href="{{mailto}}" dir="ltr">{{email}}</a></div>
     </section>
   </main>
-  <footer class="site-footer"><div class="container footer-inner"><span>{{brand}} · {{name_he}}</span><a href="#main">לראש הדף</a></div></footer>
+  <footer class="site-footer"><div class="container footer-inner"><span>{{brand}}</span><a href="#main">לראש הדף</a></div></footer>
 </body>
 </html>

@@ -1,40 +1,64 @@
 {
   "page_title": "פרסומים ומחקר",
-  "meta_description": "פרסומים אקדמיים ומחקרים של אורי גביש בתחומי למידה בינתחומית, בינה מלאכותית בחינוך ופילוסופיה של החינוך.",
+  "meta_description": "המאמרים שפרסמתי ועבודות המחקר שלי בתחומי למידה בין־תחומית, בינה מלאכותית בחינוך ופילוסופיה של החינוך.",
   "sections": [
     {
       "title": "פרסומים אקדמיים",
       "items": [
         {
           "kind": "publication",
-          "title": "Interdisciplinary learning in the humanities: Knowledge and building work identity",
-          "journal": "Journal of the Learning Sciences, 17 June 2024",
-          "authors": "Novis-Deutsch, N., Cohen, E., Alexander, H., Rahamian, L., Gavish, U., Glick, O., Yehi-Shalom, O., Marcus, G., & Mann, A.",
+          "title": "Alternative conceptions of interdisciplinarity in educational research: A philosophical analysis",
+          "journal": "Studies in Philosophy and Education, 2026",
+          "authors": "Gavish, U., & Alexander, H. A.",
+          "doi": "10.1007/s11217-026-10105-z",
+          "url": "https://doi.org/10.1007/s11217-026-10105-z"
+        },
+        {
+          "kind": "publication",
+          "title": "Teachers’ and principals’ views on interdisciplinary teaching and learning in the humanities",
+          "journal": "European Journal of Teacher Education, 49(2), 368–386 (2026)",
+          "authors": "Cohen, E., Alexander, H., Novis-Deutsch, N., Rahmian, L., Gavish, U., Yehi-Shalom, O., … Marcus, G.",
+          "doi": "10.1080/02619768.2024.2337646",
+          "url": "https://doi.org/10.1080/02619768.2024.2337646"
+        },
+        {
+          "kind": "publication",
+          "title": "Interdisciplinary learning in the humanities: Knowledge building and identity work",
+          "journal": "Journal of the Learning Sciences, 33(2), 284–322 (2024)",
+          "authors": "Novis-Deutsch, N.*, Cohen, E.*, Alexander, H., Rahmian, L., Gavish, U., Glick, O., Yehi-Shalom, O., Marcus, G., & Mann, A.",
           "doi": "10.1080/10508406.2024.2346915",
           "url": "https://doi.org/10.1080/10508406.2024.2346915"
+        },
+        {
+          "kind": "publication",
+          "title": "Teachers’ and principals’ views of interdisciplinary learning",
+          "journal": "Proceedings of the 15th International Conference of the Learning Sciences (ICLS 2022), pp. 123–130",
+          "authors": "Cohen, E., Marcus, G., Gavish, U., Yehi-Shlaom, O., Novis-Deutsch, N., & Alexander, H.",
+          "doi": "",
+          "url": ""
         }
       ]
     },
     {
-      "title": "מחקרים פעילים",
+      "title": "מחקרים",
       "items": [
         {
           "kind": "research",
           "date": "2026 – היום",
           "title": "שילוב בוטים מבוססי בינה מלאכותית בהוראת היסטוריה",
-          "description": "שותף למחקר באוניברסיטת אריאל. הבוחן את האופנים שבהם כלי AI משנים את תהליכי ההוראה וההבנה ההיסטורית בכיתה."
+          "description": "אני שותף במחקר באוניברסיטת אריאל הבוחן את שילובם של בוטים מבוססי בינה מלאכותית בהוראת היסטוריה."
         },
         {
           "kind": "research",
-          "date": "2022 – היום",
-          "title": "עבודת דוקטורט: The Concept of Interdisciplinarity: Israel's Ministry of Education Use in Secondary Education",
-          "description": "אוניברסיטת חיפה, החוג למדעי הלמידה וההוראה. המחקר בוחן את האופן שבו משרד החינוך הישראלי מגדיר ומיישם בינתחומיות בחינוך העל-יסודי."
+          "date": "מחקר דוקטורט",
+          "title": "The Concept of Interdisciplinarity: The Use of the Term by Israel’s Ministry of Education in Secondary Education",
+          "description": "בעבודת הדוקטורט שלי בחוג למדעי הלמידה וההוראה באוניברסיטת חיפה אני חוקר את מושג הבין־תחומיות ואת השימוש שעושה בו משרד החינוך בחינוך העל־יסודי."
         },
         {
           "kind": "research",
           "date": "2019 – 2023",
           "title": "גישות בין-תחומיות ורב-תחומיות במקצועות ההומניסטיים בחטיבות הביניים",
-          "description": "שותף למחקר במסגרת לשכת המדען הראשי של משרד החינוך. כלל ניתוח מושגי, פיתוח והעברת השתלמויות למורים, ומחקר איכותני על השפעות ההשתלמות בשדה."
+          "description": "הייתי שותף למחקר במסגרת לשכת המדען הראשי של משרד החינוך. במסגרת המחקר עסקתי בניתוח מושגי, בפיתוח ובהעברת השתלמויות למורים בבתי ספר מגוונים ובמחקר איכותני על השפעות ההשתלמות בשדה."
         }
       ]
     },
@@ -43,9 +67,9 @@
       "items": [
         {
           "kind": "research",
-          "date": "MA, 2009–2017",
+          "date": "MA, 2017",
           "title": "The Problem of Religious Pluralism in Alvin Plantinga's Warranted Christian Belief",
-          "description": "תזה לתואר שני בפילוסופיה, אוניברסיטת חיפה. עיון ביקורתי בגישתו של פלנטינגה לשאלת הפלורליזם הדתי ותוקפן של אמונות דתיות."
+          "description": "בתזה שלי לתואר שני בפילוסופיה באוניברסיטת חיפה עסקתי בבעיית הפלורליזם הדתי אצל אלווין פלנטינגה."
         }
       ]
     }

@@ -3,6 +3,7 @@ from pathlib import Path
 from html import escape
 import argparse, json, re, shutil
 from structured_data import entity_graph
+from components import platform_links, paragraphs
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -11,15 +12,13 @@ def render(output):
     p, links, lectures, settings, episodes = [read(n) for n in ['profile','links','lectures','settings','episodes']]
     base = settings['base_url'].rstrip('/') + '/'
     graph = entity_graph(p, links, base)
-    values = {k:escape(str(v), quote=True) for k,v in {**p,**links,'base_url':base,'title':p['brand']+' | '+p['name_he'],'mailto':'mailto:'+links['email']}.items()}
+    values = {k:escape(str(v), quote=True) for k,v in {**p,**links,'base_url':base,'title':p['brand']+' — בית','mailto':'mailto:'+links['email']}.items()}
     values['structured_data'] = json.dumps({'@context':'https://schema.org','@graph':graph},ensure_ascii=False).replace('<','\\u003c')
     verification = settings.get('google_site_verification', '')
     values['site_verification'] = '<meta name="google-site-verification" content="'+escape(verification, quote=True)+'">' if verification else ''
     values['theme_color'] = re.search(r'--cream:\s*(#[0-9a-fA-F]{6})', (ROOT/'assets/theme.css').read_text(encoding='utf-8'))[1]
-    # Split at the final sentence boundary without changing the approved wording.
-    context, leadin = p['about_intro_he'].rsplit('. ',1)
-    values['about_context_he'] = escape(context+'.')
-    values['lecture_leadin_he'] = escape(leadin)
+    values['background_paragraphs'] = paragraphs(p['extended_he'])
+    values['platform_links'] = platform_links(links)
     values['lecture_items'] = ''.join('<li>'+escape(v['he'])+'</li>' for v in lectures)
     approved = [e for e in episodes if e.get('approved') is True]
     values['episodes'] = ''
@@ -38,6 +37,9 @@ def render(output):
     (output/'images').mkdir(exist_ok=True)
     for image in (ROOT/'assets/images').glob('*.png'):
         shutil.copyfile(image,output/'images'/image.name)
+    (output/'icons').mkdir(exist_ok=True)
+    for icon in (ROOT/'assets/icons').glob('*.svg'):
+        shutil.copyfile(icon,output/'icons'/icon.name)
     print(f'Homepage preview: {output / "index.html"}')
 
 if __name__ == '__main__':

@@ -59,7 +59,11 @@ h1,h2,h3,p{margin-top:0}h1,h2,h3{line-height:1.15}h2{font-size:clamp(2.2rem,4vw,
 .listen-panel h3{font-size:1.35rem;margin-bottom:24px}
 .listen-panel a{display:flex;align-items:center;justify-content:space-between;gap:15px;min-height:72px;border-top:1px solid var(--line);text-decoration:none}
 .listen-panel a:last-child{border-bottom:1px solid var(--line)}
-.listen-panel a span:first-child{font-size:1.25rem;font-weight:700}.listen-panel a span:last-child{color:var(--muted);font-size:.95rem}
+.listen-panel a>.platform-name{display:inline-flex;align-items:center;gap:12px;font-size:1.25rem;font-weight:700;line-height:1.4}
+.platform-icon{display:block;flex-shrink:0;width:28px;height:28px}
+.listen-panel a>span:last-child{color:var(--muted);font-size:.95rem}
+.lecture-leadin{font-size:1.2rem;margin-bottom:20px}
+.lecture-booking{margin-top:32px}
 .listen-panel a:hover{color:var(--focus)}
 .tiktok{background:var(--cream);padding-block:64px}
 .tiktok-grid{display:flex;justify-content:space-between;gap:40px;align-items:center}
@@ -93,7 +97,7 @@ h1,h2,h3,p{margin-top:0}h1,h2,h3{line-height:1.15}h2{font-size:clamp(2.2rem,4vw,
   .lectures{padding-block:45px 50px}.lecture-grid{grid-template-columns:1fr;gap:32px}.lecture-heading h2{font-size:2.65rem;margin-bottom:16px}.lecture-heading p{margin-bottom:20px}
   .lecture-list li{font-size:1.2rem;padding-block:23px}
   .podcast{padding-block:48px}.podcast-grid{grid-template-columns:1fr;gap:30px}.podcast h2{font-size:2.6rem;max-width:320px}.host-name{font-size:1.1rem}
-  .listen-panel{padding:25px}.listen-panel a{min-height:70px}.listen-panel a span:first-child{font-size:1.1rem}
+  .listen-panel{padding:20px}.listen-panel a{min-height:70px;flex-wrap:wrap;column-gap:12px;row-gap:4px;padding-block:14px}.listen-panel a>.platform-name{font-size:1.1rem;gap:9px}.platform-icon{width:24px;height:24px}
   .tiktok{padding-block:44px}.tiktok-grid{display:block}.tiktok h2{font-size:2.2rem;line-height:1.25}.tiktok .button{margin-top:26px}.tiktok p:last-child{font-size:1rem}
   .contact{padding-block:44px}.contact-inner{display:block}.contact h2{font-size:1.85rem;margin-bottom:22px}.contact a{font-size:1rem}
   .footer-inner{font-size:.85rem;flex-wrap:wrap;gap:12px}

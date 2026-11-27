@@ -10,6 +10,7 @@ import shutil
 
 from build_preview import render as render_homepage
 from structured_data import entity_graph
+from components import platform_links, paragraphs
 
 ROOT = Path(__file__).resolve().parents[1]
 PUBLIC_PDFS = ("writing sample.pdf", "linkedin samples.pdf")
@@ -26,7 +27,7 @@ def html(value):
 def he(value):
     """Isolate embedded English while preserving the approved visible wording."""
     result = html(value)
-    for name in ("Journal of the Learning Sciences", "Studies in Philosophy and Education"):
+    for name in ("Journal of the Learning Sciences", "European Journal of Teacher Education", "Studies in Philosophy and Education", "ICLS"):
         result = result.replace(name, '<bdi lang="en" dir="ltr">' + name + '</bdi>')
     return re.sub(r"\bAI\b", '<bdi lang="en" dir="ltr">AI</bdi>', result)
 
@@ -62,7 +63,7 @@ def header(profile, links, prefix="", current=""):
 def footer(profile, prefix=""):
     return (
         '<footer class="site-footer"><div class="container footer-inner">'
-        '<span>' + html(profile["brand"]) + ' · ' + html(profile["name_he"]) + '</span>'
+        '<span>' + html(profile["brand"]) + '</span>'
         '<div class="footer-links"><a href="' + prefix + 'cv.html">קורות חיים</a>'
         '<a href="' + prefix + 'publications.html">פרסומים ומחקר</a>'
         '<a href="' + prefix + 'docs/">מסמכים</a><a href="#main">לראש הדף</a></div>'
@@ -83,16 +84,17 @@ def about_content(profile, links, lectures):
         '<img class="profile-photo" src="images/uri-gavish.png" width="1024" height="1536" alt="' + html(profile["name_he"]) + '">'
         '<div><h2 id="profile-name">' + html(profile["name_he"]) + '</h2><p class="page-lead">' + he(profile["short_he"]) + '</p>'
         '<a href="#english" lang="en" dir="ltr">Read in English</a></div></section>'
-        '<div class="page-prose"><p>' + he(profile["about_intro_he"]) + '</p>' + topics(lectures, "he") +
+        '<div class="page-prose"><p>' + he(profile["about_intro_he"]) + '</p><p>' + he(profile["lecture_leadin_he"]) + '</p>' + topics(lectures, "he") +
         '<p>' + he(profile["about_outro_he"]) + '</p>'
-        '<details class="full-biography"><summary>הביוגרפיה המלאה</summary><p>' + he(profile["extended_he"]) + '</p></details>'
+        '<details class="full-biography"><summary>עוד על הרקע שלי</summary>' + paragraphs(profile["extended_he"], he) + '</details>'
         '<div class="text-links"><a href="cv.html">לקורות החיים</a><a href="publications.html">לפרסומים ולמחקר</a>'
         '<a href="' + html(links["linkedin"]) + '" lang="en" dir="ltr">LinkedIn</a></div>'
         '<section class="english-profile" id="english" lang="en" dir="ltr" aria-labelledby="english-title">'
-        '<h2 id="english-title">' + html(profile["name_en"]) + '</h2>'
+        '<h2 id="english-title">About me</h2>'
         '<p class="page-lead">' + html(profile["short_en"]) + '</p>'
-        '<p>' + html(profile["about_intro_en"]) + '</p>' + topics(lectures, "en") +
-        '<p>' + html(profile["about_outro_en"]) + '</p></section></div></div>'
+        '<p>' + html(profile["about_intro_en"]) + '</p><p>' + html(profile["lecture_leadin_en"]) + '</p>' + topics(lectures, "en") +
+        '<p>' + html(profile["about_outro_en"]) + '</p>'
+        '<details class="full-biography"><summary>More about my background</summary>' + paragraphs(profile["extended_en"]) + '</details></section></div></div>'
     )
 
 
@@ -109,21 +111,17 @@ def episode_content(episodes):
 
 
 def intimacy_content(profile, links, episodes):
-    platforms = (("spotify", "Spotify", "ספוטיפיי"), ("apple", "Apple Podcasts", "אפל פודקאסטים"), ("youtube", "YouTube", "יוטיוב"))
-    listening_links = ''.join(
-        '<a href="' + html(links[key]) + '"><span lang="en" dir="ltr">' + english + '</span><span>' + hebrew + '</span></a>'
-        for key, english, hebrew in platforms
-    )
+    listening_links = platform_links(links)
     return (
         '<div class="container page-content"><section class="intimacy-intro" aria-labelledby="intimacy-description">'
         '<div><h2 id="intimacy-description" class="visually-hidden">תחום העיסוק</h2>'
-        '<p class="page-lead">' + he(profile["tagline"]) + '</p><p>' + html(profile["name_he"]) + '</p></div>'
+        '<p class="page-lead">' + he(profile["tagline"]) + '</p></div>'
         '<img class="intimacy-art" src="images/artificial-intimacy.png" width="1254" height="1254" alt="" aria-hidden="true"></section>'
         '<section id="podcast" class="page-listening" aria-labelledby="listen-title"><h2 id="listen-title">להאזנה לפודקאסט</h2>'
         '<div class="listen-panel"><h3>איפה נוח לך להאזין?</h3>' + listening_links + '</div></section>' + episode_content(episodes) +
         '<section class="page-tiktok" aria-labelledby="tiktok-title"><p class="eyebrow">ערוץ הטיקטוק</p>'
         '<h2 id="tiktok-title">שיחות אישיות עם <bdi lang="en" dir="ltr">AI</bdi></h2>'
-        '<p>' + html(profile["brand"]) + ' · ' + html(profile["name_he"]) + '</p>'
+        '<p>' + html(profile["brand"]) + '</p>'
         '<a class="button button-brown" href="' + html(links["tiktok"]) + '">לצפייה בטיקטוק</a></section>'
         '<!-- TODO: להוסיף כאן שאלות ותשובות מאושרות (FAQ) לאחר אישור אורי -->'
         '<section class="page-contact" aria-labelledby="business-title"><h2 id="business-title">לפניות עסקיות ולהזמנת הרצאה</h2>'
@@ -145,10 +143,11 @@ def publications_content(publications):
         items = []
         for item in section["items"]:
             if item["kind"] == "publication":
+                identifier = ('<p class="doi">DOI: <a href="' + html(item["url"]) + '">' + html(item["doi"]) + '</a></p>') if item.get("doi") and item.get("url") else ''
                 items.append(
                     '<article class="paper" lang="en" dir="ltr"><h3>' + html(item["title"]) + '</h3>'
                     '<p class="journal">' + html(item["journal"]) + '</p><p>' + html(item["authors"]) + '</p>'
-                    '<p class="doi">DOI: <a href="' + html(item["url"]) + '">' + html(item["doi"]) + '</a></p></article>'
+                    + identifier + '</article>'
                 )
             else:
                 title = he(item["title"])
@@ -195,6 +194,7 @@ def build(output, preview=False):
                "theme.css", "pages.css", "sitemap.xml", "robots.txt", "assets/documents/cv-public.pdf"}
     allowed.update("docs/" + name for name in PUBLIC_PDFS)
     allowed.update("images/" + image.name for image in (ROOT / "assets/images").glob("*.png"))
+    allowed.update("icons/" + icon.name for icon in (ROOT / "assets/icons").glob("*.svg"))
     if preview:
         allowed.add("review.html")  # Existing local review controls are never part of production.
     if output.exists():
@@ -218,8 +218,6 @@ def build(output, preview=False):
     homepage = re.sub(r'<header class="site-header">.*?</header>', header(profile, links, current="index.html"), homepage, flags=re.DOTALL)
     homepage = re.sub(r'<footer class="site-footer">.*?</footer>', footer(profile), homepage, flags=re.DOTALL)
     homepage = homepage.replace('<div class="text-links">', '<div class="text-links"><a href="about.html">לאודות המלא</a>', 1)
-    homepage = homepage.replace('<p class="host-name">עם ' + html(profile["name_he"]) + '</p>',
-                                '<p class="host-name">עם ' + html(profile["name_he"]) + '</p><p class="podcast-page-link"><a href="intimacy.html">לעמוד אינטימיות מלאכותית</a></p>')
     home_path.write_text(homepage, encoding="utf-8")
 
     template = (ROOT / "templates/page.html").read_text(encoding="utf-8")
@@ -229,7 +227,7 @@ def build(output, preview=False):
         ("intimacy.html", profile["brand"], profile["tagline"], intimacy_content(profile, links, episodes), schema),
         ("cv.html", "קורות חיים", profile["short_he"], cv_content(profile), ""),
         ("publications.html", publications["page_title"], publications["meta_description"], publications_content(publications), ""),
-        ("docs/index.html", "מסמכים", "קורות חיים ומסמכים מקוריים של " + profile["name_he"] + ".", documents_content(), ""),
+        ("docs/index.html", "מסמכים", "קורות החיים שלי ומסמכים מקוריים.", documents_content(), ""),
         ("404.html", "העמוד לא נמצא", "הכתובת המבוקשת אינה קיימת באתר " + profile["brand"] + ".",
          '<div class="container page-content page-prose"><p>העמוד המבוקש אינו קיים.</p><p><a href="' + html(parsed_base.path) + '">לדף הבית</a></p></div>', ""),
     ]
@@ -240,7 +238,7 @@ def build(output, preview=False):
         canonical_path = "docs/" if path == "docs/index.html" else path
         title = heading + " | " + profile["brand"]
         if heading == profile["brand"]:
-            title = heading + " — הפודקאסט וערוץ הטיקטוק | " + profile["name_he"]
+            title = heading + " — הפודקאסט וערוץ הטיקטוק"
         values = {
             "title": html(title), "description": html(description), "canonical": html(base + canonical_path),
             "heading": html(heading), "brand": html(profile["brand"]), "prefix": html(prefix),

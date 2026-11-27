@@ -1,0 +1,130 @@
+"""Validate the generated static site without network calls or third-party packages."""
+from pathlib import Path
+from html.parser import HTMLParser
+from urllib.parse import urlparse, unquote, urljoin
+import argparse, json, re
+
+ROOT=Path(__file__).resolve().parents[1]
+
+class Page(HTMLParser):
+    def __init__(self,text):
+        super().__init__(convert_charrefs=True)
+        self.ids=set();self.links=[];self.resources=[];self.metas={};self.canonical=None
+        self.title='';self.text=[];self.html={};self.english=False;self.graphs=[]
+        self.in_title=False;self.script=None;self.script_text='';self.hidden=0
+        self.feed(text)
+    def handle_starttag(self,tag,attrs):
+        a=dict(attrs)
+        if tag in ['p','div','section','article','h1','h2','h3','li','ul','nav','header','footer','main','details','summary','br']:
+            self.text.append(' ')
+        if 'id' in a:self.ids.add(a['id'])
+        if tag=='html':self.html=a
+        if a.get('lang')=='en' and a.get('dir')=='ltr':self.english=True
+        if tag=='title':self.in_title=True
+        if tag=='meta':self.metas[a.get('name',a.get('property'))]=a.get('content')
+        if tag=='link' and a.get('rel')=='canonical':self.canonical=a.get('href')
+        if tag=='a':self.links.append(a.get('href',''))
+        if tag in ['iframe','video','audio']:raise AssertionError('Embedded media requires explicit review')
+        if tag=='img':
+            assert 'alt' in a,'Image missing alt text'
+        if tag in ['script','img','source'] and a.get('src'):self.resources.append(a['src'])
+        if tag=='link' and a.get('rel')=='stylesheet':self.resources.append(a['href'])
+        if tag=='script':
+            assert a.get('type')=='application/ld+json','Unexpected executable script'
+            self.script=tag;self.script_text=''
+    def handle_endtag(self,tag):
+        if tag in ['p','div','section','article','h1','h2','h3','li','ul','nav','header','footer','main','details','summary']:
+            self.text.append(' ')
+        if tag=='title':self.in_title=False
+        if tag=='script' and self.script:
+            self.graphs.append(json.loads(self.script_text));self.script=None
+    def handle_data(self,data):
+        if self.in_title:self.title+=data
+        if self.script:self.script_text+=data
+        else:self.text.append(data)
+    @property
+    def visible(self):return ' '.join(''.join(self.text).split())
+
+def validate(output):
+    settings=json.loads((ROOT/'content/settings.json').read_text(encoding='utf-8'))
+    links=json.loads((ROOT/'content/links.json').read_text(encoding='utf-8'))
+    profile=json.loads((ROOT/'content/profile.json').read_text(encoding='utf-8'))
+    lectures=json.loads((ROOT/'content/lectures.json').read_text(encoding='utf-8'))
+    base=settings['base_url'].rstrip('/')+'/'
+    expected=['index.html','about.html','intimacy.html','cv.html','publications.html','docs/index.html','404.html']
+    pages={name:Page((output/name).read_text(encoding='utf-8')) for name in expected}
+    titles=set(); permitted={links[k] for k in ['youtube','spotify','apple','tiktok','linkedin']}
+    def graph_check(value):
+        if isinstance(value,dict):
+            assert value.get('@type')!='FAQPage','FAQ must remain hidden until approved'
+            if 'sameAs' in value:
+                values=value['sameAs'] if isinstance(value['sameAs'],list) else [value['sameAs']]
+                assert set(values)<=permitted,'Unapproved sameAs URL'
+            if value.get('@type')=='Person':
+                assert value['name']==profile['name_he']
+                assert value['alternateName']==profile['name_en']
+                assert value['email']==links['email']
+                assert value['description']==profile['short_he']
+            for item in value.values():graph_check(item)
+        elif isinstance(value,list):
+            for item in value:graph_check(item)
+    for name,page in pages.items():
+        assert page.html.get('lang')=='he' and page.html.get('dir')=='rtl',name
+        assert page.title and page.title not in titles,('Title',name)
+        titles.add(page.title)
+        for field in ['description','og:title','og:description','og:type','og:url','og:locale']:
+            assert page.metas.get(field),('Missing metadata',name,field)
+        suffix='' if name=='index.html' else ('docs/' if name=='docs/index.html' else name)
+        assert page.canonical==base+suffix,('Canonical',name,page.canonical)
+        assert page.metas['og:url']==page.canonical
+        assert page.metas['og:locale']=='he_IL'
+        assert '{{' not in (output/name).read_text(encoding='utf-8')
+        for resource in page.resources:
+            assert not urlparse(resource).scheme and not resource.startswith('//'),('External resource',resource)
+        for href in page.links+page.resources:
+            assert href,('Empty link',name)
+            parsed=urlparse(href)
+            if parsed.scheme=='mailto':
+                assert parsed.path==links['email'],('Private email',name)
+                continue
+            if parsed.scheme or href.startswith('//'):continue
+            target=unquote(parsed.path)
+            destination=(output/target.lstrip('/')) if target.startswith('/') else (output/name).parent/target
+            if not target:destination=output/name
+            elif destination.is_dir():destination=destination/'index.html'
+            assert destination.exists(),('Broken local link',name,href,str(destination))
+            if parsed.fragment and destination.suffix=='.html':
+                target_page=Page(destination.read_text(encoding='utf-8'))
+                assert parsed.fragment in target_page.ids,('Missing anchor',name,href)
+        emails=set(re.findall(r'[\w.+-]+@[\w.-]+\.[A-Za-z]{2,}',(output/name).read_text(encoding='utf-8')))
+        assert emails<={links['email']},('Private email',name,emails)
+        for graph in page.graphs:graph_check(graph)
+    about=pages['about.html'].visible
+    for field in ['short_he','about_intro_he','about_outro_he','extended_he','short_en','about_intro_en','about_outro_en']:
+        assert ' '.join(profile[field].split()) in about,('Missing approved text',field)
+    assert pages['about.html'].english,'English block needs language and direction'
+    for lecture in lectures:
+        assert lecture['he'] in pages['index.html'].visible
+        assert lecture['he'] in about and lecture['en'] in about
+    assert profile['tagline'] in pages['index.html'].visible
+    assert profile['tagline'] in pages['intimacy.html'].visible
+    for name in ['index.html','intimacy.html']:
+        for k in ['youtube','spotify','apple','tiktok']:
+            assert links[k] in pages[name].links,('Missing official URL',name,k)
+    for name in ['index.html','about.html','intimacy.html']:
+        assert pages[name].graphs,('Missing structured data',name)
+    assert not (output/'articles.html').exists()
+    assert not (output/'articles').exists()
+    assert not (output/'docs/קורות חיים אורי גביש (9).pdf').exists()
+    assert not (output/'docs/1) פרטים ביוגרפיים ומקצועיים.pdf').exists()
+    for name in ['linkedin samples.pdf','writing sample.pdf']:
+        assert (output/'docs'/name).read_bytes()==(ROOT/'docs'/name).read_bytes()
+    assert (output/'assets/documents/cv-public.pdf').is_file()
+    assert 'articles/' not in (output/'sitemap.xml').read_text(encoding='utf-8')
+    assert '404.html' not in (output/'sitemap.xml').read_text(encoding='utf-8')
+    assert base in (output/'robots.txt').read_text(encoding='utf-8')
+    print(f'PASS: {len(pages)} pages; approved text, links, metadata, JSON-LD, originals and privacy checks.')
+
+if __name__=='__main__':
+    parser=argparse.ArgumentParser();parser.add_argument('--output',type=Path,default=ROOT/'_site')
+    validate(parser.parse_args().output.resolve())

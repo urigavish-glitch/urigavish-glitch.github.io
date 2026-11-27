@@ -1,0 +1,53 @@
+{
+  "page_title": "פרסומים ומחקר",
+  "meta_description": "פרסומים אקדמיים ומחקרים של אורי גביש בתחומי למידה בינתחומית, בינה מלאכותית בחינוך ופילוסופיה של החינוך.",
+  "sections": [
+    {
+      "title": "פרסומים אקדמיים",
+      "items": [
+        {
+          "kind": "publication",
+          "title": "Interdisciplinary learning in the humanities: Knowledge and building work identity",
+          "journal": "Journal of the Learning Sciences, 17 June 2024",
+          "authors": "Novis-Deutsch, N., Cohen, E., Alexander, H., Rahamian, L., Gavish, U., Glick, O., Yehi-Shalom, O., Marcus, G., & Mann, A.",
+          "doi": "10.1080/10508406.2024.2346915",
+          "url": "https://doi.org/10.1080/10508406.2024.2346915"
+        }
+      ]
+    },
+    {
+      "title": "מחקרים פעילים",
+      "items": [
+        {
+          "kind": "research",
+          "date": "2026 – היום",
+          "title": "שילוב בוטים מבוססי בינה מלאכותית בהוראת היסטוריה",
+          "description": "שותף למחקר באוניברסיטת אריאל. הבוחן את האופנים שבהם כלי AI משנים את תהליכי ההוראה וההבנה ההיסטורית בכיתה."
+        },
+        {
+          "kind": "research",
+          "date": "2022 – היום",
+          "title": "עבודת דוקטורט: The Concept of Interdisciplinarity: Israel's Ministry of Education Use in Secondary Education",
+          "description": "אוניברסיטת חיפה, החוג למדעי הלמידה וההוראה. המחקר בוחן את האופן שבו משרד החינוך הישראלי מגדיר ומיישם בינתחומיות בחינוך העל-יסודי."
+        },
+        {
+          "kind": "research",
+          "date": "2019 – 2023",
+          "title": "גישות בין-תחומיות ורב-תחומיות במקצועות ההומניסטיים בחטיבות הביניים",
+          "description": "שותף למחקר במסגרת לשכת המדען הראשי של משרד החינוך. כלל ניתוח מושגי, פיתוח והעברת השתלמויות למורים, ומחקר איכותני על השפעות ההשתלמות בשדה."
+        }
+      ]
+    },
+    {
+      "title": "עבודות תואר",
+      "items": [
+        {
+          "kind": "research",
+          "date": "MA, 2009–2017",
+          "title": "The Problem of Religious Pluralism in Alvin Plantinga's Warranted Christian Belief",
+          "description": "תזה לתואר שני בפילוסופיה, אוניברסיטת חיפה. עיון ביקורתי בגישתו של פלנטינגה לשאלת הפלורליזם הדתי ותוקפן של אמונות דתיות."
+        }
+      ]
+    }
+  ]
+}

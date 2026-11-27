@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{title}}</title>
+  <meta name="description" content="{{tagline}}">
+  {{site_verification}}
+  <meta name="robots" content="noindex, nofollow">
+  <link rel="canonical" href="{{base_url}}">
+  <meta property="og:title" content="{{title}}">
+  <meta property="og:description" content="{{tagline}}">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="{{base_url}}">
+  <meta property="og:locale" content="he_IL">
+  <meta name="theme-color" content="{{theme_color}}">
+  <link rel="stylesheet" href="theme.css">
+  <script type="application/ld+json">{{structured_data}}</script>
+</head>
+<body>
+  <a class="skip-link" href="#main">דילוג לתוכן</a>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="wordmark" href="#main">{{brand}}</a>
+      <nav aria-label="ניווט ראשי">
+        <a href="#about">אודות</a>
+        <a href="#lectures">הרצאות</a>
+        <a href="#podcast">הפודקאסט</a>
+        <a href="#tiktok">טיקטוק</a>
+      </nav>
+      <a class="header-contact" href="{{mailto}}">יצירת קשר</a>
+    </div>
+  </header>
+  <main id="main">
+    <section class="hero" aria-labelledby="hero-title">
+      <div class="container hero-grid">
+        <div class="hero-copy">
+          <h1 class="visually-hidden" id="hero-title">{{brand}}</h1>
+          <p class="eyebrow">{{name_he}}</p>
+          <p class="hero-statement">{{tagline}}</p>
+          <div class="actions">
+            <a class="button button-brown" href="#podcast">להאזנה לפודקאסט</a>
+            <a class="button button-outline" href="{{mailto}}">להזמנת הרצאה</a>
+          </div>
+        </div>
+        <img class="brand-art" src="images/artificial-intimacy.png" width="1254" height="1254" alt="" aria-hidden="true" fetchpriority="high">
+      </div>
+    </section>
+    <section id="about" class="about" aria-labelledby="about-title">
+      <div class="container about-grid">
+        <img class="portrait" src="images/uri-gavish.png" width="1024" height="1536" alt="אורי גביש">
+        <div class="about-copy">
+          <p class="eyebrow">נעים להכיר</p>
+          <h2 id="about-title">{{name_he}}</h2>
+          <p class="short-bio">{{short_he}}</p>
+          <p>{{about_context_he}}</p>
+          <details class="bio-more"><summary>עוד על הרקע שלי</summary><p>{{about_outro_he}}</p></details>
+          <div class="text-links"><a href="{{linkedin}}" lang="en" dir="ltr">LinkedIn</a><a href="{{mailto}}">ליצירת קשר</a></div>
+        </div>
+      </div>
+    </section>
+    <section id="lectures" class="lectures" aria-labelledby="lectures-title">
+      <div class="container lecture-grid">
+        <div class="lecture-heading">
+          <h2 id="lectures-title">הרצאות</h2>
+          <p>{{lecture_leadin_he}}</p>
+          <a class="button button-brown" href="{{mailto}}">להזמנת הרצאה</a>
+        </div>
+        <ul class="lecture-list">{{lecture_items}}</ul>
+      </div>
+    </section>
+    <section id="podcast" class="podcast" aria-labelledby="podcast-title">
+      <div class="container podcast-grid">
+        <div class="podcast-heading">
+          <p class="eyebrow">הפודקאסט</p>
+          <h2 id="podcast-title">{{brand}}</h2>
+          <p class="host-name">עם {{name_he}}</p>
+        </div>
+        <div class="listen-panel">
+          <h3>איפה נוח לך להאזין?</h3>
+          <a href="{{spotify}}"><span lang="en" dir="ltr">Spotify</span><span>ספוטיפיי</span></a>
+          <a href="{{apple}}"><span lang="en" dir="ltr">Apple Podcasts</span><span>אפל פודקאסטים</span></a>
+          <a href="{{youtube}}"><span lang="en" dir="ltr">YouTube</span><span>יוטיוב</span></a>
+        </div>
+      </div>
+      {{episodes}}
+    </section>
+    <section id="tiktok" class="tiktok" aria-labelledby="tiktok-title">
+      <div class="container tiktok-grid">
+        <div>
+          <p class="eyebrow">ערוץ הטיקטוק</p>
+          <h2 id="tiktok-title">שיחות אישיות עם <span lang="en" dir="ltr">AI</span></h2>
+          <p>{{brand}} · {{name_he}}</p>
+        </div>
+        <a class="button button-brown" href="{{tiktok}}">לצפייה בטיקטוק</a>
+      </div>
+    </section>
+    <section class="contact">
+      <div class="container contact-inner"><h2>להזמנת הרצאה<br>ולפניות עסקיות</h2><a href="{{mailto}}" dir="ltr">{{email}}</a></div>
+    </section>
+  </main>
+  <footer class="site-footer"><div class="container footer-inner"><span>{{brand}} · {{name_he}}</span><a href="#main">לראש הדף</a></div></footer>
+</body>
+</html>

@@ -61,3 +61,16 @@
   .page-contact a{font-size:1rem}.paper{padding:20px}.paper h3{font-size:1.2rem}
   .publication-section>h2{font-size:1.75rem}.research{padding-inline-start:16px}.research h3{font-size:1.15rem}
 }
+
+
+/* One readable column for the lectures, without promotional cards. */
+.talk-catalog{max-width:49rem}
+.talk-question{color:var(--button);font-weight:700;margin:0 0 1.5rem;text-wrap:balance}
+.talk-list{border-top:1px solid var(--line)}
+.talk-entry{border-bottom:1px solid var(--line);padding-block:1.25rem}
+.talk-entry h2{font-size:clamp(1.2rem,2.8vw,1.57rem);line-height:1.45;letter-spacing:-.015em;margin:0 0 .42rem}
+.talk-entry p{margin:0;color:var(--muted);line-height:1.75;max-width:65ch}
+.talk-contact{margin-top:2rem;border-inline-start:3px solid var(--blue-line);padding-inline-start:1rem}
+.talk-contact h2{font-size:1.25rem;margin:0 0 .35rem}
+.talk-contact p{margin:0}
+.talk-contact a{display:inline-flex;align-items:center;min-height:44px;overflow-wrap:anywhere;max-width:100%}

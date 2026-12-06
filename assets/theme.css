@@ -1,14 +1,16 @@
 :root{
-  --ink:#482916;
-  --muted:#6f5849;
-  --cream:#f7e8d1;
-  --paper:#fffefa;
-  --soft:#fbf5eb;
-  --line:#d9c7b5;
-  --button:#5b351f;
-  --button-hover:#3e2416;
-  --focus:#9a5429;
-  --width:1184px;
+  --ink:#2c2724;
+  --muted:#544c46;
+  --cream:#f3e9dc;
+  --paper:#fffcf8;
+  --soft:#faf4eb;
+  --line:#d8ccc1;
+  --button:#3e5260;
+  --button-hover:#30424e;
+  --focus:#3b566b;
+  --blue-wash:#e3eaee;
+  --blue-line:#b5c3cd;
+  --width:1088px;
   --body-font:Arial,"Segoe UI",sans-serif;
   --radius:4px;
 }
@@ -34,14 +36,12 @@ h1,h2,h3,p{margin-top:0}h1,h2,h3{line-height:1.15}h2{font-size:clamp(2.2rem,4vw,
 .eyebrow{font-size:1rem;font-weight:400;margin-bottom:18px;color:var(--muted)}
 .hero .eyebrow{font-size:1.35rem;color:var(--ink);margin-bottom:22px}
 .hero-statement{font-size:clamp(1.8rem,3.2vw,2.9rem);line-height:1.45;letter-spacing:-.025em;max-width:550px;margin-bottom:36px;font-weight:600}
-.brand-art{width:100%;height:auto;display:block}
 .actions{display:flex;flex-wrap:wrap;gap:12px}
 .button{min-height:52px;padding:12px 23px;display:inline-flex;align-items:center;justify-content:center;font-size:1rem;font-weight:700;line-height:1.5;text-decoration:none;border:1px solid transparent;border-radius:var(--radius);transition:background .15s,color .15s}
 .button-brown{background:var(--button);color:var(--paper)}.button-brown:hover{background:var(--button-hover)}
 .button-outline{border-color:var(--ink);background:transparent;color:var(--ink)}.button-outline:hover{background:var(--paper)}
 .about{padding-block:90px;background:var(--paper)}
 .about-grid{display:grid;grid-template-columns:360px 1fr;gap:90px;align-items:center}
-.portrait{display:block;width:100%;height:auto;max-height:510px;object-fit:cover;object-position:center 38%;border-radius:var(--radius)}
 .about-copy{max-width:690px}.about-copy h2{font-size:2.8rem;margin-bottom:24px}.about-copy .eyebrow{margin-bottom:12px}
 .about-copy p{font-size:1.06rem;line-height:1.85;color:var(--muted)}.about-copy .short-bio{font-size:1.25rem;line-height:1.8;color:var(--ink);margin-bottom:18px}
 .bio-more{margin-block:20px 24px;font-size:1rem}.bio-more summary{cursor:pointer;text-decoration:underline;text-underline-offset:5px;padding-block:8px}.bio-more p{margin:14px 0 0}
@@ -104,12 +104,10 @@ h1,h2,h3,p{margin-top:0}h1,h2,h3{line-height:1.15}h2{font-size:clamp(2.2rem,4vw,
   .wordmark{font-size:1.05rem}.header-contact{margin-inline-start:auto;padding:4px 0;font-size:.9rem;min-height:44px;display:inline-flex;align-items:center}
   .site-header nav{order:3;flex-basis:100%;justify-content:flex-start;gap:24px;margin-top:10px}.site-header nav a{font-size:.93rem;padding:9px 0}
   .hero{padding-block:0 40px}.hero-grid{display:flex;flex-direction:column;gap:0}
-  .brand-art{order:-1;max-width:330px;max-height:330px;object-fit:contain;margin-block:-10px 0}
   .hero-copy{width:100%}.hero .eyebrow{font-size:1.1rem;margin-bottom:14px}
   .hero-statement{font-size:1.75rem;line-height:1.55;margin-bottom:25px}
   .actions{display:grid;grid-template-columns:1fr 1fr;gap:10px}.button{font-size:.93rem;padding:12px 10px;min-height:52px}
   .about{padding-block:50px}.about-grid{grid-template-columns:1fr;gap:30px}
-  .portrait{width:235px;height:290px;object-fit:cover;object-position:center 30%;justify-self:center}
   .about-copy h2{font-size:2.3rem;margin-bottom:22px}.about-copy .short-bio{font-size:1.15rem;line-height:1.85}.about-copy p{font-size:1rem}
   .lectures{padding-block:45px 50px}.lecture-grid{grid-template-columns:1fr;gap:32px}.lecture-heading h2{font-size:2.65rem;margin-bottom:16px}.lecture-heading p{margin-bottom:20px}
   .lecture-list li{font-size:1.2rem;padding-block:23px}
@@ -120,3 +118,34 @@ h1,h2,h3,p{margin-top:0}h1,h2,h3{line-height:1.15}h2{font-size:clamp(2.2rem,4vw,
   .footer-inner{font-size:.85rem;flex-wrap:wrap;gap:12px}
 }
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
+
+
+/* Warm paper, natural portrait and restrained slate-blue accents. */
+.hero{padding-block:clamp(2.5rem,6vw,5.25rem);border-bottom:1px solid var(--line)}
+.hero-grid{grid-template-columns:minmax(0,1.24fr) minmax(0,.76fr);gap:clamp(2rem,6vw,6rem)}
+.hero-name{font-size:1rem;font-weight:700;color:var(--button);margin-bottom:1rem}
+.hero-question{font-size:clamp(2.5rem,4.4vw,3.8rem);line-height:1.15;letter-spacing:-.045em;margin:0 0 1rem;max-width:42rem;text-wrap:balance}
+.hero-question-lead{display:block}
+.hero-statement{font-size:clamp(1.075rem,2.1vw,1.33rem);font-weight:400;line-height:1.7;margin-bottom:1.55rem;color:var(--muted);max-width:33rem}
+.hero-portrait{width:min(100%,22rem);margin:0;justify-self:center;position:relative;isolation:isolate;padding:0 .65rem .65rem 0}
+.hero-portrait::before{content:"";position:absolute;inset:.65rem 0 0 .65rem;background:var(--blue-wash);border:1px solid var(--blue-line);border-radius:var(--radius);z-index:-1}
+.hero-portrait img{display:block;width:100%;height:auto;aspect-ratio:4/5;object-fit:cover;object-position:center 23%;border-radius:var(--radius)}
+.home-index{display:flex;justify-content:space-between;align-items:center;gap:.25rem 1.2rem;flex-wrap:wrap;padding-block:.6rem;border-bottom:1px solid var(--line)}
+.home-index a{display:inline-flex;align-items:center;min-height:44px;color:var(--button);font-size:1rem;font-weight:700}
+.about,.podcast,.contact{padding-block:clamp(2.75rem,6vw,5rem)}
+.about-grid{grid-template-columns:minmax(0,1fr) minmax(0,1.65fr);gap:clamp(1.25rem,6vw,5rem);align-items:start}
+.about-heading .eyebrow{margin-bottom:.55rem}.about-heading h2{margin-bottom:0}
+.lectures,.tiktok{padding-block:clamp(2.7rem,6vw,4.6rem)}
+.lecture-list{border-top-color:var(--line)}
+.lecture-list li{padding-block:.9rem;font-size:1.23rem}
+.button-outline{border-color:var(--button);color:var(--button)}
+.site-footer{background:var(--soft)}
+@media(max-width:700px){
+  .hero-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:1.55rem}
+  .hero-portrait{width:min(72%,15rem);justify-self:start}
+  .hero-question{font-size:clamp(2.25rem,9.7vw,3rem)}
+  .hero-statement{font-size:1.07rem}
+  .home-index{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+  .about-grid{grid-template-columns:minmax(0,1fr)}
+  .lecture-list li{font-size:1.13rem}
+}

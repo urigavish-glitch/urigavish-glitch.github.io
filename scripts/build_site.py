@@ -43,7 +43,7 @@ def header(profile, links, prefix="", current=""):
     destinations = (
         ("intimacy.html", profile["brand"]),
         ("about.html", "אודות"),
-        ("index.html#lectures", "הרצאות"),
+        ("lectures.html", "הרצאות"),
         ("index.html#podcast", "הפודקאסט"),
         ("index.html#tiktok", "טיקטוק"),
     )
@@ -55,7 +55,7 @@ def header(profile, links, prefix="", current=""):
         '<header class="site-header"><div class="container header-inner">'
         '<a class="wordmark" href="' + prefix + 'index.html">' + html(profile["brand"]) + '</a>'
         '<nav aria-label="ניווט ראשי">' + navigation + '</nav>'
-        '<a class="header-contact" href="' + ('#contact' if current in ('index.html','intimacy.html') else prefix + 'index.html#contact') + '">יצירת קשר</a>'
+        '<a class="header-contact" href="' + ('#contact' if current in ('index.html','intimacy.html','lectures.html') else prefix + 'index.html#contact') + '">יצירת קשר</a>'
         '</div></header>'
     )
 
@@ -95,6 +95,22 @@ def about_content(profile, links, lectures):
         '<p>' + html(profile["about_intro_en"]) + '</p><p>' + html(profile["lecture_leadin_en"]) + '</p>' + topics(lectures, "en") +
         '<p>' + html(profile["about_outro_en"]) + '</p>'
         '<details class="full-biography"><summary>More about my background</summary>' + paragraphs(profile["extended_en"]) + '</details></section></div></div>'
+    )
+
+
+def lectures_content(lectures, links):
+    entries = "".join(
+        '<section class="talk-entry"><h2>' + he(item["he"]) + '</h2><p>' + he(item["summary_he"]) + '</p></section>'
+        for item in lectures
+    )
+    email = html(links["email"])
+    return (
+        '<div class="container page-content talk-catalog"><p class="page-lead talk-question">'
+        'מי אנחנו נהיים כשאנחנו מדברים עם <bdi lang="en" dir="ltr">AI</bdi>?</p>'
+        '<div class="talk-list">' + entries + '</div>'
+        '<section class="talk-contact" id="contact"><h2>לתיאום הרצאה</h2>'
+        '<p><a href="mailto:' + email + '" dir="ltr">' + email + '</a></p>'
+        '<a href="index.html#contact">לטופס יצירת קשר</a></section></div>'
     )
 
 
@@ -189,7 +205,7 @@ def build(output, preview=False):
         if not path.is_file():
             raise FileNotFoundError("Required public document is missing: " + str(path))
     # A strict allowlist prevents stale or private documents from entering a deployment.
-    allowed = {"index.html", "about.html", "intimacy.html", "cv.html", "publications.html", "docs/index.html", "404.html", "thanks.html",
+    allowed = {"index.html", "about.html", "lectures.html", "intimacy.html", "cv.html", "publications.html", "docs/index.html", "404.html", "thanks.html",
                "theme.css", "pages.css", "sitemap.xml", "robots.txt", "assets/documents/cv-public.pdf"}
     allowed.update("docs/" + name for name in PUBLIC_PDFS)
     allowed.update("images/" + image.name for image in (ROOT / "assets/images").glob("*.png"))
@@ -223,6 +239,7 @@ def build(output, preview=False):
     schema = structured_data(profile, links, base)
     pages = [
         ("about.html", "אודות", profile["short_he"], about_content(profile, links, lectures), schema),
+        ("lectures.html", "הרצאות", "הרצאות של אורי גביש על בינה מלאכותית, קשרים אנושיים, הורות וחינוך.", lectures_content(lectures, links), ""),
         ("intimacy.html", profile["brand"], profile["tagline"], intimacy_content(profile, links, episodes, contact, base), schema),
         ("cv.html", "קורות חיים", profile["short_he"], cv_content(profile), ""),
         ("publications.html", publications["page_title"], publications["meta_description"], publications_content(publications), ""),

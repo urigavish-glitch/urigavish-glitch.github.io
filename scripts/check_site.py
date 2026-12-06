@@ -53,7 +53,7 @@ def validate(output):
     profile=json.loads((ROOT/'content/profile.json').read_text(encoding='utf-8'))
     lectures=json.loads((ROOT/'content/lectures.json').read_text(encoding='utf-8'))
     base=settings['base_url'].rstrip('/')+'/'
-    expected=['index.html','about.html','intimacy.html','cv.html','publications.html','docs/index.html','404.html','thanks.html']
+    expected=['index.html','about.html','lectures.html','intimacy.html','cv.html','publications.html','docs/index.html','404.html','thanks.html']
     pages={name:Page((output/name).read_text(encoding='utf-8')) for name in expected}
     titles=set(); permitted={links[k] for k in ['youtube','spotify','apple','tiktok','linkedin']}
     def graph_check(value):
@@ -109,7 +109,16 @@ def validate(output):
         expected_names = 1 if name in ['index.html','about.html'] else 0
         assert page.visible.count(profile['name_he']) == expected_names,('Repeated visible name',name)
         assert profile['name_en'] not in page.visible,('Repeated English name',name)
+    catalog=pages['lectures.html']
+    assert 'מי אנחנו נהיים כשאנחנו מדברים עם AI?' in catalog.visible
+    assert 'contact' in catalog.ids and 'mailto:'+links['email'] in catalog.links
+    assert 'lectures.html' in pages['index.html'].links
+    assert base+'lectures.html' in (output/'sitemap.xml').read_text(encoding='utf-8')
+    last_entry = -1
     for lecture in lectures:
+        start = catalog.visible.index(lecture['he'])
+        assert start > last_entry and lecture['summary_he'] in catalog.visible
+        last_entry = start
         assert lecture['he'] in pages['index.html'].visible
         assert lecture['he'] in about and lecture['en'] in about
     assert profile['tagline'] in pages['index.html'].visible

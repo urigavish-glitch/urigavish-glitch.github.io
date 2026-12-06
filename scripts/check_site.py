@@ -52,8 +52,9 @@ def validate(output):
     links=json.loads((ROOT/'content/links.json').read_text(encoding='utf-8'))
     profile=json.loads((ROOT/'content/profile.json').read_text(encoding='utf-8'))
     lectures=json.loads((ROOT/'content/lectures.json').read_text(encoding='utf-8'))
+    field_copy=json.loads((ROOT/'content/artificial-intimacy.json').read_text(encoding='utf-8'))
     base=settings['base_url'].rstrip('/')+'/'
-    expected=['index.html','about.html','lectures.html','intimacy.html','cv.html','publications.html','docs/index.html','404.html','thanks.html']
+    expected=['index.html','what-is-artificial-intimacy.html','about.html','lectures.html','intimacy.html','cv.html','publications.html','docs/index.html','404.html','thanks.html']
     pages={name:Page((output/name).read_text(encoding='utf-8')) for name in expected}
     titles=set(); permitted={links[k] for k in ['youtube','spotify','apple','tiktok','linkedin']}
     def graph_check(value):
@@ -121,6 +122,13 @@ def validate(output):
         last_entry = start
         assert lecture['he'] in pages['index.html'].visible
         assert lecture['he'] in about and lecture['en'] in about
+    field_path = 'what-is-artificial-intimacy.html'
+    assert field_copy['intro'] in pages['index.html'].visible
+    assert 'field' in pages['index.html'].ids and field_path in pages['index.html'].links
+    for paragraph in field_copy['paragraphs']:
+        assert paragraph.replace('*','') in pages[field_path].visible
+    assert 'index.html#contact' in pages[field_path].links
+    assert base+field_path in (output/'sitemap.xml').read_text(encoding='utf-8')
     assert profile['tagline'] in pages['index.html'].visible
     assert profile['tagline'] in pages['intimacy.html'].visible
     for name in ['index.html','intimacy.html']:

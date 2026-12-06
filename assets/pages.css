@@ -74,3 +74,10 @@
 .talk-contact h2{font-size:1.25rem;margin:0 0 .35rem}
 .talk-contact p{margin:0}
 .talk-contact a{display:inline-flex;align-items:center;min-height:44px;overflow-wrap:anywhere;max-width:100%}
+
+.field-article{max-width:46rem}
+.field-article p{margin-block:0 1.35rem}
+.field-article h2{font-size:clamp(1.55rem,3vw,2.1rem);letter-spacing:normal;margin-block:2.05rem .8rem}
+.field-article h2 strong,.field-article strong{color:var(--button)}
+.field-article .field-article-contact{border-top:1px solid var(--line);padding-top:1.05rem;margin:2.15rem 0 0}
+.field-article-contact a{display:inline-flex;align-items:center;min-height:44px;font-weight:700;color:var(--button)}

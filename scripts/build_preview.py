@@ -17,6 +17,7 @@ def render(output):
     verification = settings.get('google_site_verification', '')
     values['site_verification'] = '<meta name="google-site-verification" content="'+escape(verification, quote=True)+'">' if verification else ''
     values['theme_color'] = re.search(r'--cream:\s*(#[0-9a-fA-F]{6})', (ROOT/'assets/theme.css').read_text(encoding='utf-8'))[1]
+    values['field_intro'] = escape(read('artificial-intimacy')['intro'])
     values['background_paragraphs'] = paragraphs(p['extended_he'])
     values['platform_links'] = platform_links(links)
     values['tiktok_link'] = tiktok_link(links)

@@ -149,3 +149,10 @@ h1,h2,h3,p{margin-top:0}h1,h2,h3{line-height:1.15}h2{font-size:clamp(2.2rem,4vw,
   .about-grid{grid-template-columns:minmax(0,1fr)}
   .lecture-list li{font-size:1.13rem}
 }
+
+.field-summary{background:var(--soft);border-bottom:1px solid var(--line);padding-block:clamp(2rem,4.7vw,3.8rem)}
+.field-summary-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.65fr);align-items:start;gap:clamp(.75rem,6vw,5rem)}
+.field-summary h2{font-size:clamp(1.7rem,3.4vw,2.7rem);line-height:1.24;margin:0;text-wrap:balance}
+.field-summary-copy p{font-size:clamp(1.05rem,2vw,1.2rem);line-height:1.75;color:var(--muted);max-width:39rem;margin-bottom:.3rem}
+.field-summary-copy a{display:inline-flex;align-items:center;min-height:44px;color:var(--button);font-weight:700}
+@media(max-width:700px){.field-summary-grid{grid-template-columns:minmax(0,1fr)}}

@@ -98,6 +98,20 @@ def about_content(profile, links, lectures):
     )
 
 
+def artificial_intimacy_content(field):
+    section_titles = {2: "מה משתנה בנו?", 5: "מה המרחב הזה מאפשר?"}
+    parts = ['<article class="container page-content page-prose field-article" aria-label="' + html(field["heading"]) + '">']
+    for i, paragraph in enumerate(field["paragraphs"]):
+        if i in section_titles:
+            parts.append('<h2>' + html(section_titles[i]) + '</h2>')
+        formatted = he(paragraph)
+        formatted = re.sub(r"\*\*([^*]+)\*\*", r"<strong>\1</strong>", formatted)
+        formatted = re.sub(r"\*([^*]+)\*", r'<cite lang="en" dir="ltr">\1</cite>', formatted)
+        parts.append('<p>' + formatted + '</p>')
+    parts.append('<p class="field-article-contact"><a href="index.html#contact">ליצירת קשר</a></p></article>')
+    return "\n".join(parts)
+
+
 def lectures_content(lectures, links):
     entries = "".join(
         '<section class="talk-entry"><h2>' + he(item["he"]) + '</h2><p>' + he(item["summary_he"]) + '</p></section>'
@@ -196,6 +210,7 @@ def build(output, preview=False):
     profile, links, lectures, settings, episodes, publications, contact = [load(name) for name in (
         "profile", "links", "lectures", "settings", "episodes", "publications", "contact"
     )]
+    field = load("artificial-intimacy")
     base = settings["base_url"].rstrip("/") + "/"
     parsed_base = urlsplit(base)
     if parsed_base.scheme != "https" or not parsed_base.netloc or parsed_base.query or parsed_base.fragment:
@@ -205,7 +220,7 @@ def build(output, preview=False):
         if not path.is_file():
             raise FileNotFoundError("Required public document is missing: " + str(path))
     # A strict allowlist prevents stale or private documents from entering a deployment.
-    allowed = {"index.html", "about.html", "lectures.html", "intimacy.html", "cv.html", "publications.html", "docs/index.html", "404.html", "thanks.html",
+    allowed = {"index.html", "what-is-artificial-intimacy.html", "about.html", "lectures.html", "intimacy.html", "cv.html", "publications.html", "docs/index.html", "404.html", "thanks.html",
                "theme.css", "pages.css", "sitemap.xml", "robots.txt", "assets/documents/cv-public.pdf"}
     allowed.update("docs/" + name for name in PUBLIC_PDFS)
     allowed.update("images/" + image.name for image in (ROOT / "assets/images").glob("*.png"))
@@ -239,6 +254,7 @@ def build(output, preview=False):
     schema = structured_data(profile, links, base)
     pages = [
         ("about.html", "אודות", profile["short_he"], about_content(profile, links, lectures), schema),
+        ("what-is-artificial-intimacy.html", field["heading"], field["intro"], artificial_intimacy_content(field), ""),
         ("lectures.html", "הרצאות", "הרצאות של אורי גביש על בינה מלאכותית, קשרים אנושיים, הורות וחינוך.", lectures_content(lectures, links), ""),
         ("intimacy.html", profile["brand"], profile["tagline"], intimacy_content(profile, links, episodes, contact, base), schema),
         ("cv.html", "קורות חיים", profile["short_he"], cv_content(profile), ""),

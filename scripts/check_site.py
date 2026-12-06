@@ -131,6 +131,17 @@ def validate(output):
     assert base+field_path in (output/'sitemap.xml').read_text(encoding='utf-8')
     assert profile['tagline'] == pages['index.html'].metas['description']
     assert 'intimacy.html' not in pages['index.html'].links
+    homepage = pages['index.html']
+    assert 'organizations' in homepage.ids
+    assert 'בין הארגונים שעבדתי איתם' in homepage.visible
+    for name, image in [
+        ('אוניברסיטת חיפה', 'organization-haifa.svg'),
+        ('מכללת אורנים', 'organization-oranim.png'),
+        ('תוכנית חותם', 'organization-hotam.svg'),
+    ]:
+        assert name in homepage.visible
+        assert 'images/' + image in homepage.resources
+
     home_source = (output/'index.html').read_text(encoding='utf-8')
     assert re.search(r'<section class="hero".*?id="field".*?href="what-is-artificial-intimacy.html".*?</section>', home_source, flags=re.S)
     assert profile['tagline'] in pages['intimacy.html'].visible

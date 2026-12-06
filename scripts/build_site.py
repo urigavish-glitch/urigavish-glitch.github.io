@@ -224,6 +224,7 @@ def build(output, preview=False):
                "theme.css", "pages.css", "sitemap.xml", "robots.txt", "assets/documents/cv-public.pdf"}
     allowed.update("docs/" + name for name in PUBLIC_PDFS)
     allowed.update("images/" + image.name for image in (ROOT / "assets/images").glob("*.png"))
+    allowed.update({"images/organization-haifa.svg", "images/organization-hotam.svg"})
     allowed.update("icons/" + icon.name for icon in (ROOT / "assets/icons").glob("*.svg"))
     if preview:
         allowed.add("review.html")  # Existing local review controls are never part of production.

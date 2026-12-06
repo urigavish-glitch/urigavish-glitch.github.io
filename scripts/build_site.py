@@ -41,7 +41,7 @@ def topics(lectures, language):
 
 def header(profile, links, prefix="", current=""):
     destinations = (
-        ("intimacy.html", profile["brand"]),
+        ("index.html#field", "על התחום"),
         ("about.html", "אודות"),
         ("lectures.html", "הרצאות"),
         ("index.html#podcast", "הפודקאסט"),

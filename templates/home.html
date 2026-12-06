@@ -23,6 +23,7 @@
     <div class="container header-inner">
       <a class="wordmark" href="#main">{{brand}}</a>
       <nav aria-label="ניווט ראשי">
+        <a href="#field">על התחום</a>
         <a href="#about">אודות</a>
         <a href="lectures.html">הרצאות</a>
         <a href="#podcast">הפודקאסט</a>
@@ -37,7 +38,10 @@
         <div class="hero-copy">
           <p class="hero-name">{{name_he}}</p>
           <h1 class="hero-question" id="hero-title"><span class="hero-question-lead">מי אנחנו נהיים</span> כשאנחנו מדברים עם <bdi lang="en" dir="ltr">AI</bdi>?</h1>
-          <p class="hero-statement">{{tagline}}</p>
+          <div class="hero-field" id="field">
+            <p class="hero-statement">{{field_intro}}</p>
+            <a class="field-read-more" href="what-is-artificial-intimacy.html">לקריאה נוספת על התחום</a>
+          </div>
           <div class="actions">
             <a class="button button-brown" href="lectures.html">לכל ההרצאות</a>
             <a class="button button-outline" href="#podcast">להאזנה לפודקאסט</a>
@@ -50,19 +54,10 @@
     </section>
     <div class="container">
       <nav class="home-index" aria-label="תוכן האתר">
-        <a href="lectures.html">הרצאות</a><a href="intimacy.html">פודקאסט וטיקטוק</a>
+        <a href="lectures.html">הרצאות</a><a href="#podcast">הפודקאסט</a>
         <a href="publications.html">פרסומים ומחקר</a><a href="about.html">אודות</a>
       </nav>
     </div>
-    <section id="field" class="field-summary" aria-labelledby="field-title">
-      <div class="container field-summary-grid">
-        <h2 id="field-title">מהי אינטימיות מלאכותית?</h2>
-        <div class="field-summary-copy">
-          <p>{{field_intro}}</p>
-          <a href="what-is-artificial-intimacy.html" aria-label="לקריאה נוספת על אינטימיות מלאכותית">לקריאה נוספת</a>
-        </div>
-      </div>
-    </section>
     <section id="about" class="about" aria-labelledby="about-title">
       <div class="container about-grid">
         <div class="about-heading">
@@ -93,7 +88,6 @@
         <div class="podcast-heading">
           <p class="eyebrow">הפודקאסט</p>
           <h2 id="podcast-title">{{brand}}</h2>
-          <p class="podcast-page-link"><a href="intimacy.html">לעמוד אינטימיות מלאכותית</a></p>
         </div>
         <div class="listen-panel">
           <h3>איפה נוח לך להאזין?</h3>

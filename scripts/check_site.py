@@ -129,7 +129,10 @@ def validate(output):
         assert paragraph.replace('*','') in pages[field_path].visible
     assert 'index.html#contact' in pages[field_path].links
     assert base+field_path in (output/'sitemap.xml').read_text(encoding='utf-8')
-    assert profile['tagline'] in pages['index.html'].visible
+    assert profile['tagline'] == pages['index.html'].metas['description']
+    assert 'intimacy.html' not in pages['index.html'].links
+    home_source = (output/'index.html').read_text(encoding='utf-8')
+    assert re.search(r'<section class="hero".*?id="field".*?href="what-is-artificial-intimacy.html".*?</section>', home_source, flags=re.S)
     assert profile['tagline'] in pages['intimacy.html'].visible
     for name in ['index.html','intimacy.html']:
         for k in ['youtube','spotify','apple','tiktok']:

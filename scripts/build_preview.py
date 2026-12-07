@@ -12,7 +12,7 @@ def render(output):
     p, links, lectures, settings, episodes = [read(n) for n in ['profile','links','lectures','settings','episodes']]
     base = settings['base_url'].rstrip('/') + '/'
     graph = entity_graph(p, links, base)
-    values = {k:escape(str(v), quote=True) for k,v in {**p,**links,'base_url':base,'title':p['brand']+' — בית','mailto':'mailto:'+links['email']}.items()}
+    values = {k:escape(str(v), quote=True) for k,v in {**p,**links,'base_url':base,'title':p['name_he']+' | '+p['brand'],'mailto':'mailto:'+links['email']}.items()}
     values['structured_data'] = json.dumps({'@context':'https://schema.org','@graph':graph},ensure_ascii=False).replace('<','\\u003c')
     verification = settings.get('google_site_verification', '')
     values['site_verification'] = '<meta name="google-site-verification" content="'+escape(verification, quote=True)+'">' if verification else ''

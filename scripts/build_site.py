@@ -55,7 +55,7 @@ def header(profile, links, prefix="", current=""):
         '<header class="site-header"><div class="container header-inner">'
         '<a class="wordmark" href="' + prefix + 'index.html">' + html(profile["brand"]) + '</a>'
         '<nav aria-label="ניווט ראשי">' + navigation + '</nav>'
-        '<a class="header-contact" href="' + ('#contact' if current in ('index.html','intimacy.html','lectures.html') else prefix + 'index.html#contact') + '">יצירת קשר</a>'
+        '<a class="header-contact" href="' + ('#contact' if current in ('index.html','intimacy.html','lectures.html') or current.startswith('lecture-') else prefix + 'index.html#contact') + '">יצירת קשר</a>'
         '</div></header>'
     )
 
@@ -112,19 +112,44 @@ def artificial_intimacy_content(field):
     return "\n".join(parts)
 
 
+def lecture_path(item):
+    return "lecture-" + item["slug"] + ".html"
+
+
+def lecture_contact(links):
+    email = html(links["email"])
+    return (
+        '<section class="talk-contact" id="contact"><h2>לתיאום הרצאה</h2>'
+        '<p><a href="mailto:' + email + '" dir="ltr">' + email + '</a></p>'
+        '<a href="index.html#contact">לטופס יצירת קשר</a></section>'
+    )
+
+
 def lectures_content(lectures, links):
     entries = "".join(
-        '<section class="talk-entry"><h2>' + he(item["he"]) + '</h2><p>' + he(item["summary_he"]) + '</p></section>'
+        '<section class="talk-entry"><h2><a href="' + html(lecture_path(item)) + '">' + he(item["he"])
+        + '</a></h2><p>' + he(item["summary_he"]) + '</p></section>'
         for item in lectures
     )
-    email = html(links["email"])
     return (
         '<div class="container page-content talk-catalog"><p class="page-lead talk-question">'
         'מי אנחנו נהיים כשאנחנו מדברים עם <bdi lang="en" dir="ltr">AI</bdi>?</p>'
-        '<div class="talk-list">' + entries + '</div>'
-        '<section class="talk-contact" id="contact"><h2>לתיאום הרצאה</h2>'
-        '<p><a href="mailto:' + email + '" dir="ltr">' + email + '</a></p>'
-        '<a href="index.html#contact">לטופס יצירת קשר</a></section></div>'
+        '<div class="talk-list">' + entries + '</div>' + lecture_contact(links) + '</div>'
+    )
+
+
+def lecture_content(item, lectures, links):
+    other_talks = "".join(
+        '<li><a href="' + html(lecture_path(other)) + '">' + he(other["he"]) + '</a></li>'
+        for other in lectures if other["slug"] != item["slug"]
+    )
+    return (
+        '<div class="container page-content talk-catalog">'
+        '<p class="page-lead">' + he(item["summary_he"]) + '</p>'
+        + lecture_contact(links)
+        + '<section class="talk-contact"><h2><a href="lectures.html">לכל ההרצאות</a></h2>'
+        '<ul class="page-lecture-list">' + other_talks + '</ul>'
+        '<a href="index.html">לדף הבית</a></section></div>'
     )
 
 
@@ -222,6 +247,10 @@ def build(output, preview=False):
     # A strict allowlist prevents stale or private documents from entering a deployment.
     allowed = {"index.html", "what-is-artificial-intimacy.html", "about.html", "lectures.html", "intimacy.html", "cv.html", "publications.html", "docs/index.html", "404.html", "thanks.html",
                "theme.css", "pages.css", "sitemap.xml", "robots.txt", "assets/documents/cv-public.pdf"}
+    slugs = [item["slug"] for item in lectures]
+    if len(slugs) != len(set(slugs)) or not all(re.fullmatch(r"[a-z0-9]+(?:-[a-z0-9]+)*", slug) for slug in slugs):
+        raise ValueError("Lecture slugs must be unique and URL-safe")
+    allowed.update(lecture_path(item) for item in lectures)
     allowed.update("docs/" + name for name in PUBLIC_PDFS)
     allowed.update("images/" + image.name for image in (ROOT / "assets/images").glob("*.png"))
     allowed.update({"images/organization-haifa.svg", "images/organization-hotam.svg"})
@@ -266,6 +295,10 @@ def build(output, preview=False):
         ("404.html", "העמוד לא נמצא", "הכתובת המבוקשת אינה קיימת באתר " + profile["brand"] + ".",
          '<div class="container page-content page-prose"><p>העמוד המבוקש אינו קיים.</p><p><a href="' + html(parsed_base.path) + '">לדף הבית</a></p></div>', ""),
     ]
+    pages.extend(
+        (lecture_path(item), item["he"], item["summary_he"], lecture_content(item, lectures, links), "")
+        for item in lectures
+    )
     public_paths = [""]
     for path, heading, description, content, graph in pages:
         is_not_found = path == "404.html"

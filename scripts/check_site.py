@@ -42,7 +42,7 @@ class Page(HTMLParser):
             self.graphs.append(json.loads(self.script_text));self.script=None
     def handle_data(self,data):
         if self.in_title:self.title+=data
-        if self.script:self.script_text+=data
+        elif self.script:self.script_text+=data
         else:self.text.append(data)
     @property
     def visible(self):return ' '.join(''.join(self.text).split())
@@ -55,6 +55,8 @@ def validate(output):
     field_copy=json.loads((ROOT/'content/artificial-intimacy.json').read_text(encoding='utf-8'))
     base=settings['base_url'].rstrip('/')+'/'
     expected=['index.html','what-is-artificial-intimacy.html','about.html','lectures.html','intimacy.html','cv.html','publications.html','docs/index.html','404.html','thanks.html']
+    lecture_pages={item['slug']: 'lecture-' + item['slug'] + '.html' for item in lectures}
+    expected += list(lecture_pages.values())
     pages={name:Page((output/name).read_text(encoding='utf-8')) for name in expected}
     titles=set(); permitted={links[k] for k in ['youtube','spotify','apple','tiktok','linkedin']}
     def graph_check(value):
@@ -115,10 +117,22 @@ def validate(output):
     assert 'contact' in catalog.ids and 'mailto:'+links['email'] in catalog.links
     assert 'lectures.html' in pages['index.html'].links
     assert base+'lectures.html' in (output/'sitemap.xml').read_text(encoding='utf-8')
+    home_title=profile['name_he']+' | '+profile['brand']
+    assert pages['index.html'].title==home_title
+    assert pages['index.html'].metas['og:title']==home_title
     last_entry = -1
     for lecture in lectures:
         start = catalog.visible.index(lecture['he'])
         assert start > last_entry and lecture['summary_he'] in catalog.visible
+        name = lecture_pages[lecture['slug']]
+        assert name in catalog.links
+        page = pages[name]
+        assert lecture['he'] in page.visible and lecture['summary_he'] in page.visible
+        assert page.metas['description'] == lecture['summary_he']
+        assert name not in page.links
+        assert set(lecture_pages.values()) - {name} <= set(page.links)
+        assert {'lectures.html', 'index.html', 'index.html#contact', '#contact', 'mailto:'+links['email']} <= set(page.links)
+        assert base+name in (output/'sitemap.xml').read_text(encoding='utf-8')
         last_entry = start
         assert lecture['he'] in pages['index.html'].visible
         assert lecture['he'] in about and lecture['en'] in about

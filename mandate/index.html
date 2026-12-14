@@ -1,0 +1,108 @@
+<!doctype html><html lang="he" dir="rtl"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>המנדט האבוד | מסך הבית</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#10172c;color:#f6f7ff;font:17px/1.5 Arial,sans-serif}button,textarea{font:inherit;color:inherit;border:1px solid #ffffff24;background:#243451;border-radius:12px;padding:11px 16px;cursor:pointer}button:hover{filter:brightness(1.23)}button:disabled{opacity:.65;cursor:default}button:focus-visible{outline:3px solid #ffd472}button svg{width:25px;vertical-align:middle;margin-left:6px}header{position:fixed;inset:0 0 auto;z-index:99;height:72px;padding:10px 3%;background:#0a1126;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #ffffff19}#home,.go{background:#73f5ce;color:#092d32;font-weight:bold}#home{display:flex;align-items:center;white-space:nowrap}#screen{font-weight:bold}main,section,canvas{position:fixed;inset:72px 0 0;width:100%;height:calc(100dvh - 72px)}canvas{background:radial-gradient(ellipse at 60% 35%,#414b81,#121d3b 75%);cursor:pointer}section{overflow:auto;display:flex;padding:18px;background:#060c2077;backdrop-filter:blur(5px)}[hidden]{display:none!important}article{width:min(530px,100%);margin:auto;background:#14213bf7;box-shadow:0 16px 80px #0005;border:1px solid #ffffff29;padding:26px;border-radius:22px}#menu{background:linear-gradient(270deg,#0c152dfc 5%,#0c152deb 31%,transparent 72%);backdrop-filter:none}#menu article{margin:auto 6% auto auto;width:min(390px,96%);box-shadow:none;background:transparent;border:0;padding:10px}h1{font-size:clamp(54px,7.5vw,105px);line-height:.96;margin:22px 0;letter-spacing:-3px}h2{margin:8px 0;line-height:1.25}b,small{color:#78efd3}small{font-weight:bold}em{font-style:normal;color:#ffce73}article button{width:100%;margin-top:9px;text-align:right}article .go{text-align:center}aside{padding:13px;border-right:3px solid #ffce73;background:#0c162d;border-radius:9px;margin:14px 0}#foot,#status{position:absolute;left:50%;transform:translateX(-50%);background:#101b32ed;border-radius:14px;padding:10px 15px;width:max-content;max-width:95%;text-align:center;font-size:15px}#foot{bottom:10px}#status{top:10px}#foot button{padding:6px 10px;margin:3px}textarea{width:100%;min-height:120px;cursor:text}#msg{color:#ffdb93;margin-top:9px}.bad{border-color:#f98591}.ok{background:#186152}#book{margin-right:8px}p{margin:12px 0}#menu p{color:#c9d8e9} @media(max-width:760px){#menu{background:#091429cc}#menu article{background:#121f39ed;margin:auto;border-radius:20px;padding:20px}header{font-size:14px}#home{padding:10px}article{padding:18px}#foot{font-size:12px}#status{font-size:13px}}
+</style>
+<header><div id="screen">מסך הבית</div><button id="home" onclick="menu()" title="מסך הבית (Esc)"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M1 11 12 1l11 10-2 2-1-1v10h-6v-7h-4v7H4V12l-1 1Z"/></svg>מסך הבית</button></header>
+<canvas id="map"></canvas>
+<main id="play" hidden style="pointer-events:none"><div id="status" style="pointer-events:auto"></div><div id="foot" style="pointer-events:auto"></div>
+<section id="dialog" hidden style="pointer-events:auto"><article id="box"></article></section></main>
+<section id="menu"><article id="card"></article></section>
+<script>
+const el=id=>document.getElementById(id),canvas=el('map'),c=canvas.getContext('2d'),play=el('play'),dlg=el('dialog'),card=el('card'),box=el('box'),M=el('menu');
+const names=['כיכר הבוחרים','ארכיון הכנסת','אולם המליאה','אולפן החדשות'],sites=[[-4,2],[2,-4],[3.7,2.5],[0,0]],colors=['#ffd477','#8edaff','#d8acff','#79f1cb'],letters=[[-1.5,4.5],[4.5,-1],[-4.5,-.55]];
+const info=['במרץ 1990 נפלה ממשלת האחדות והחלו ניסיונות להרכיב ממשלה חדשה בכנסת הקיימת.','אחת התמורות למעבר הייתה הבטחת מקום ברשימה בבחירות הבאות.','הכותב מבחין בין הצבעה עצמאית לבין הצבעה תמורת טובת הנאה.'];
+const story=['נועה, כתבת השטח, מציגה פתק מהקלפי. ״הבוחרים הצביעו לרשימה. עכשיו אחד הנציגים שלה שוקל לעבור לסיעה אחרת בתמורה לתפקיד שר. למי שייך המנדט?״','יואב מהארכיון מצא מסמך משנת 1990. הכותב מספר שכחבר כנסת הגיש הצעה להגבלת המעבר בין סיעות וליווה אותה כבר בהצבעה שקדמה לשלוש הקריאות.','מאיה, הכתבת הפרלמנטרית, מצאה בפרוטוקול דיון על חבר כנסת ששוקל להצביע בניגוד לעמדת סיעתו בהצבעת אי־אמון בממשלה.','עדכון מהשטח! חבר הכנסת הצביע בניגוד לעמדת סיעתו בהצבעת אי־אמון. אין לנו ראיה שקיבל תמורה.'];
+const notes=['העם הוא מקור הסמכות במדינה. בדמוקרטיה ייצוגית האזרחים בוחרים נציגים לתקופה מוגבלת. לפי הכותב, מי שהצביע לרשימה מסוימת רואה את כוחו הפוליטי עובר לרשימה אחרת תמורת תפקיד. בכך נפגע ייצוג רצון הבוחר ותוצאות הבחירות מתעוותות.','הצעת חוק פרטית היא הצעה של חבר כנסת אחד או יותר שאינם שרים או סגני שרים. הכותב מספר שכחבר כנסת הגיש הצעה וליווה את ההצבעה הטרומית שקדמה לשלוש הקריאות. שני הפרטים מעידים על הצעה פרטית.','שאילתה מאפשרת לחבר כנסת לדרוש משר תשובה בעניין שבאחריותו. הצבעת אי־אמון מאפשרת להחליף את הממשלה. כיום נדרש לשם כך רוב של לפחות 61 חברי כנסת שתומכים בממשלה חלופית. בקטע נדונה הצבעה של חבר כנסת בניגוד לעמדת סיעתו בהצבעת אי־אמון.'];
+const q=[
+['מהו עקרון שלטון העם?','העם הוא מקור הסמכות ובוחר נציגים לתקופה מוגבלת','כל החלטה חייבת להתקבל במשאל עם','למפלגה הגדולה מותר להחליט ללא הגבלה','מי מעניק לנציגים סמכות?','במשטר ייצוגי העם מסמיך את נציגיו באמצעות בחירות. גם כוחו של הרוב מוגבל.'],
+['איזו ראיה מחזקת את טענת הכותב?','הבוחרים בחרו ברשימה מסוימת, אך הנציג מעביר את כוחם לרשימה אחרת','המעבר קיבל סיקור שלילי','חבר הכנסת שינה דעה בסוגיה מדינית','מה רשום על הפתק?','הבוחר הצביע לרשימה. העברת הכוח לרשימה אחרת עלולה לסלף את רצונו.'],
+['איזו כותרת מדויקת?','לטענת הכותב מעבר תמורת תפקיד עלול לעוות את תוצאות הבחירות','כל הצבעה עצמאית מבטלת את המנדט','חברי הכנסת נבחרים אישית בידי הציבור','הבחינו בין עמדת הכותב לבין כלל משפטי.','הכותב מבקר מעבר תמורת טובת הנאה ומכיר בחופש הביטוי של הנבחר.'],
+['מי רשאי להגיש הצעת חוק פרטית?','חבר כנסת או כמה חברי כנסת שאינם שרים או סגני שרים','כל אזרח שאסף מספיק חתימות','הממשלה בהחלטה משותפת','בדקו מי יזם את ההצעה.','אזרחים יכולים לקדם רעיון דרך נבחריהם. הצעה שהממשלה מגישה היא ממשלתית.'],
+['איזו הצבעה קדמה לקריאה הראשונה?','קריאה טרומית','הצבעת אי־אמון','משאל עם','חפשו מילה שפירושה מוקדמת.','הצעת חוק פרטית עוברת דיון והצבעה טרומיים לפני המשך הליך החקיקה.'],
+['מה מוכיח שמדובר בהצעת חוק פרטית?','הכותב הגיש אותה כחבר כנסת ומתאר הצבעה לפני שלוש הקריאות','ההצעה הוגשה בשנת 1990','החוק עסק בטובות הנאה אישיות','חפשו שני סימנים בהליך.','זהות היוזם והקריאה הטרומית מלמדות על סוג ההצעה.'],
+['שר מסרב להסביר עיכוב בתקציב. באיזה כלי פיקוח יכול חבר כנסת להשתמש?','שאילתה לשר האחראי','מתן פסק דין נגד השר','הוצאת צו מעצר','חשבו על דרישה רשמית למידע.','שאילתה היא שאלה רשמית של חבר כנסת לשר בעניין שבתחום אחריותו.'],
+['כיצד יכולה הכנסת להחליף את הממשלה כיום?','בהצבעת אי־אמון שבה לפחות 61 חברי כנסת נותנים אמון בממשלה אחרת','בדרישה של עשרים חברי כנסת','בהחלטה של יושב ראש הכנסת לבדו','נדרשים רוב וחלופה.','אי־אמון קונסטרוקטיבי מחייב רוב חברי הכנסת שתומך בממשלה חלופית.'],
+['איזה פרט מהקטע מדגים פיקוח של הכנסת על הממשלה?','הדיון בהצבעת אי־אמון בממשלה','הזעם הציבורי בעקבות מעבר בין סיעות','הצעה שמועמדים יחתמו על הצהרה','מי מפעיל את הפיקוח?','הצבעת אי־אמון היא כלי פיקוח של הכנסת. מחאה ציבורית היא כלי פיקוח בלתי פורמלי.'],
+['איזו כותרת אפשר לשדר?','בהיעדר ראיה לתמורה, ההצבעה לבדה אינה מוכיחה פרישה מהסיעה','חבר הכנסת ערק בוודאות','אסור להצביע נגד עמדת הסיעה בשום מצב','הבחינו בין ההצבעה לבין קבלת תמורה.','לפי הקטע, עצם ההצבעה הזו בניגוד לעמדת הסיעה אינה מספיקה כדי לקבוע שהייתה פרישה.']
+];
+let active=false,stage=0,score=0,p=[0,3.7],dest=null,keys={},got=[],end=false,weak=[],near=-1,auto=-1,sub='',savedScroll=0;
+function menu(){
+if(!play.hidden)savedScroll=dlg.scrollTop;
+keys={};play.hidden=true;M.hidden=false;el('screen').textContent='המנדט האבוד';document.title='המנדט האבוד | מסך הבית';
+card.innerHTML='<small>מסך הבית　 /　 אזרחות י״א</small><h1>המנדט<br><em>האבוד</em></h1>'+(active?'<aside>'+names[stage]+' · '+score+' נקודות · '+stage+'/3 ראיות</aside><button id="continue" class="go" onclick="resume()">המשך משחק ◀</button><button onclick="resetAsk()">משחק חדש</button>':'<p>הדלפה אחת, שלוש ראיות ומהדורה שמתקרבת. האם חבר כנסת עומד להחליף סיעה תמורת תפקיד שר?</p><button class="go" id="start" onclick="start()">התחלת משחק ◀</button>')+'<button onclick="guide()">איך משחקים?</button><p style="font-size:13px">תיק 34282　·　קיץ תשפ״ו</p>';M.scrollTop=0
+}
+function guide(){card.innerHTML='<h2>איך משחקים?</h2><p>אתם הכתבים במעיל הצהוב. לחצו על שם התחנה המוארת או נועו עם החצים ו־WASD. לחצו E כדי לדבר עם דמות קרובה.</p><p>אספו שלוש ראיות ומעטפות בונוס. כל תשובה שווה עד 100 נקודות. רמז עולה 10 נקודות וטעות עולה 25.</p><p>כפתור הבית משמאל למעלה או Esc יעצרו את המשחק. לחצו ״המשך משחק״ כדי לחזור לאותה נקודה כל עוד החלון פתוח.</p><button class="go" onclick="menu()">חזרה למסך הבית</button>'}
+function resetAsk(){card.innerHTML='<h2>להתחיל מחדש?</h2><p>כל הניקוד והראיות מהחקירה הנוכחית יימחקו.</p><button class="go" onclick="menu()">ביטול וחזרה לבית</button><button onclick="start()">כן, להתחיל מחדש</button>'}
+function resume(){M.hidden=true;play.hidden=false;dlg.scrollTop=savedScroll;document.title='המנדט האבוד';hud()}
+function start(){active=true;stage=score=0;got=[];weak=[];end=false;p=[0,3.7];near=auto=-1;closeBox();resume()}
+function hud(){if(play.hidden)return;el('screen').textContent=score+' נק׳ · '+stage+'/3 ראיות';el('status').innerHTML=(end?'התחקיר שודר ✓':'היעד הבא · '+names[stage])+' <button id="book" onclick="book()">📓 ראיות</button>';el('foot').innerHTML=near>=0?'<button class="go" onclick="enter('+near+')">'+names[near]+' · E</button>':'לחצו על התחנה המוארת או נועו בחצים'}
+function openBox(html){keys={};dest=null;auto=-1;dlg.hidden=false;box.innerHTML=html;dlg.scrollTop=0}
+function closeBox(){dlg.hidden=true;dest=null;auto=-1;hud()}
+function book(){openBox('<h2>מחברת הראיות</h2>'+notes.map((n,i)=>'<aside><b>'+names[i]+'</b><br>'+(i<stage?n:'עדיין נעול')+'</aside>').join('')+'<b>מעטפות '+got.length+'/3</b>'+got.map(i=>'<p>'+info[i]+'</p>').join('')+'<button class="go" onclick="closeBox()">חזרה לשטח</button>')}
+function enter(i){if(i<0)return;if(i<stage)return book();if(i>stage)return openBox('קודם הגיעו אל '+names[stage]+'<button onclick="closeBox()">חזרה</button>');if(end)return finish();openBox('<small>תיק 34282</small><h2>'+names[i]+'</h2><aside>'+story[i]+'</aside><button id="investigate" class="go" onclick="quiz('+i*3+')">להתחיל בחקירה</button><button onclick="closeBox()">חזרה לקריה</button>')}
+function quiz(j){
+let item=q[j],points=100;
+openBox('<small>'+names[stage]+' · '+(j===9?'בדיקת עובדות':(j%3+1)+'/3')+'</small><h2>'+item[0]+'</h2><div id="options"></div><div id="msg"></div><button id="hint">💡 רמז · 10 נקודות</button><details><summary style="cursor:pointer;margin-top:14px">עיון בעדות</summary><aside>'+story[stage]+'</aside></details>');
+el('hint').onclick=function(){points-=10;this.disabled=true;el('msg').textContent=item[4]};
+for(let k of [[2,1,3],[3,2,1],[1,3,2],[2,3,1],[1,2,3],[3,1,2]][j%6]){
+let b=document.createElement('button');b.textContent=item[k];el('options').append(b);b.onclick=()=>{
+if(k!==1){b.disabled=true;b.className='bad';points-=25;el('msg').textContent='נסו שוב. '+item[4];return}
+box.querySelectorAll('button').forEach(a=>a.disabled=true);b.className='ok';score+=points;if(points<100)weak.push(item[0]);hud();
+el('msg').innerHTML='<aside><b>נכון! +'+points+'</b><br>'+item[5]+'</aside><button class="go" id="next" onclick="'+(j===9?'writeUp()':j%3===2?'collect()':'quiz('+(j+1)+')')+'">'+(j===9?'לכתבה':j%3===2?'איסוף ראיה':'לשאלה הבאה')+'</button>';el('next').scrollIntoView({block:'nearest'})
+}}
+}
+function collect(){let i=stage++;hud();openBox('<small>ראיה '+stage+' מתוך 3</small><h2>'+['פתק ההצבעה','טיוטת החוק','פרוטוקול המליאה'][i]+'</h2><aside>'+notes[i]+'</aside>התחנה הבאה · '+names[stage]+'<button class="go" onclick="closeBox()">חזרה לשטח</button>')}
+function writeUp(){openBox('<h2>עכשיו במילים שלכם</h2><p>הציגו את עקרון שלטון העם והסבירו בעזרת ראיה מהתחקיר כיצד המעבר תמורת תפקיד עלול לפגוע במימושו.</p><textarea placeholder="עקרון שלטון העם הוא…"></textarea><button class="go" onclick="compare()">השוואה לתשובה לדוגמה</button>')}
+function compare(){let val=box.querySelector('textarea').value;openBox('<h2>בדיקה עצמית</h2><p id="mine"></p><aside>'+notes[0]+'</aside>האם כללתם הגדרה, ראיה וקישור ביניהן? התשובה הפתוחה אינה מקבלת ציון אוטומטי.<button class="go" onclick="finish()">שידור התחקיר</button>');el('mine').textContent=val}
+function finish(){end=true;hud();openBox('<small>● השידור הושלם</small><h2>'+score+' / 1060 נקודות</h2><p>אספתם שלוש ראיות ו־'+got.length+' מעטפות.</p>'+(weak.length?'<b>שאלות שכדאי לחזור עליהן</b>'+weak.map(n=>'<p>'+n+'</p>').join(''):'כל התשובות נכונות בניסיון הראשון!')+'<button onclick="book()">מחברת הראיות</button><button onclick="menu()" class="go">מסך הבית</button><button onclick="closeBox()">טיול חופשי</button>')}
+let w,h,s,ox,oy,t=0,labels=[];
+function resize(){w=canvas.clientWidth;h=canvas.clientHeight;canvas.width=w*2;canvas.height=h*2;c.setTransform(2,0,0,2,0,0)}
+onresize=resize;resize();
+function pt(x,z,y=0){return [ox+(x-z)*s,oy+(x+z)*s*.5-y*s*1.15]}
+function poly(a,color){c.beginPath();for(let v of a)c.lineTo(...v);c.closePath();c.fillStyle=color;c.fill()}
+function cube(x,z,y,a,b,d,color){
+let top=[[x-a/2,z-b/2],[x+a/2,z-b/2],[x+a/2,z+b/2],[x-a/2,z+b/2]].map(v=>pt(...v,y+d));
+for(let i of [1,2]){let A=top[i],B=top[i+1],f=v=>[v[0],v[1]+d*s*1.15],side=[A,B,f(B),f(A)];poly(side,color);poly(side,i===1?'#07133477':'#07133438')}poly(top,color)}
+function human(x,z,col,hero){
+let a=hero&&dest?.08*Math.sin(t*14):0;
+for(let k of [-1,1])cube(x+.1*k,z+k*a,0,.16,.19,.4,'#283553');
+cube(x,z,.35,.49,.32,.45,col);cube(x,z,.8,.37,.35,.34,'#ffcca1');cube(x,z,1.09,.43,.39,.15,hero?'#ffba37':'#40354b');for(let k of [-1,1])cube(x+k*.085,z+.18,.94,.045,.02,.055,'#141836');if(hero)cube(x,z+.08,1.15,.45,.48,.06,col)
+}
+function draw(){
+let home=!M.hidden&&w>760;ox=w*(home?.33:.5);oy=h*.53;s=Math.max(4,Math.min(w/(home?37:25),(h-105)/13));c.clearRect(0,0,w,h);
+for(let i=0;i<80;i++){c.fillStyle='#ffeecb66';c.fillRect(i*137%w,i*53%(h*.5),1.6,1.6)}
+cube(0,0,-1.1,12,12,1,'#507685');
+for(let x=-5.5;x<6;x++)for(let z=-5.5;z<6;z++){let road=Math.abs(x)<1||Math.abs(z)<1||Math.abs(x+z)<1.1||Math.abs(x-3)<1||Math.abs(z-2)<1;cube(x,z,-.1,.99,.99,.1,road?'#aab8c9':'#4e988c')}
+cube(-3,-3,0,4.6,3.6,.27,'#dad3c6');cube(-3,-3,.27,4,2.7,1.65,'#64708b');
+for(let i=-3;i<=3;i++){cube(-3+i*.59,-1.58,.3,.38,.15,1.35,'#ffda87');cube(-3+i*.59,-1.33,.28,.16,.2,1.68,'#fff6dc')}
+for(let i=-2;i<=2;i++)cube(-.98,-3+i*.5,.5,.05,.29,1.04,'#ffcf83')
+cube(-3,-3,1.95,4.65,3.65,.24,'#fff3db');cube(-3,-3,2.2,4.2,3.2,.17,'#b8bed4');cube(-3,-3,2.37,.05,.05,1.45,'#ffffff');
+let [fx,fy]=pt(-3,-3,3.8);c.fillStyle='white';c.fillRect(fx,fy,s,s*.65);c.fillStyle='#3974ce';for(let j of [.06,.52])c.fillRect(fx,fy+s*j,s,s*.07);c.font='bold '+s*.42+'px Arial';c.textAlign='center';c.fillText('✡',fx+s/2,fy+s*.47);
+for(let [x,z] of [[-5,4],[-5,0],[-5,-5],[-3,5],[0,5],[2,5],[5,5],[5,1],[5,-3],[4,-5],[0,-5]]){cube(x,z,0,.17,.17,.86,'#996e57');cube(x,z,.65,.75,.75,.8,'#257b73');cube(x,z,1.45,.5,.5,.4,'#61c59a')}
+if(!end){let [x,z]=sites[stage],l=Math.hypot(x-p[0],z-p[1]);for(let i=.6;i<l-.4;i+=.5)cube(p[0]+(x-p[0])*i/l,p[1]+(z-p[1])*i/l,.02,.13,.13,.03,'#fff4a0')}
+sites.forEach(([x,z],i)=>{cube(x,z,0,1.45,1.45,.08,colors[i]);if(i!==3)human(x,z,colors[i]);cube(x-.65,z-.45,.08,.8,.6,.72,['#497ad2','#b1815d','#9d6176','#416984'][i]);cube(x-.65,z-.45,.8,.9,.72,.085,'#e4e2da');if(i===3)cube(x-.65,z-.42,.89,.63,.1,.42,'#57cbbb')})
+letters.forEach(([x,z],i)=>{if(!got.includes(i)){c.font='bold 24px Arial';c.fillStyle='#ffdd78';c.fillText('✉',...pt(x,z,.22+.1*Math.sin(t*3)))}})
+human(...p,'#ffca3c',true);
+labels=sites.map(([x,z],i)=>{let [a,b]=pt(x,z,1.95),active=i===stage&&!end;b-=active?Math.sin(t*3)*3:0;c.font='bold '+(w<520?11:14)+'px Arial';let str=(i<stage||end?'✓ ':active?'◆ ':'')+names[i],width=c.measureText(str).width+19;c.fillStyle=active?colors[i]:'#182942';c.beginPath();c.roundRect(a-width/2,b-15,width,30,9);c.fill();c.fillStyle=active?'#101e35':'#fff';c.fillText(str,a,b+5);return [a,b,width]})
+}
+function free(){return !play.hidden&&dlg.hidden}
+function move(dt){
+let x=(keys.KeyD||keys.ArrowRight?1:0)-(keys.KeyA||keys.ArrowLeft?1:0),z=(keys.KeyS||keys.ArrowDown?1:0)-(keys.KeyW||keys.ArrowUp?1:0);
+if(x||z){dest=null;auto=-1}
+let a=dest?dest[0]-p[0]:z+x,b=dest?dest[1]-p[1]:z-x,l=Math.hypot(a,b),k=Math.min(1,dt*4/(l||1));
+if(l<.03)dest=null;
+p=[p[0]+a*k,p[1]+b*k].map(n=>Math.max(-5.6,Math.min(5.6,n)));
+function dist(v){return Math.hypot(v[0]-p[0],v[1]-p[1])}
+let n=sites.findIndex(v=>dist(v)<1.2);if(near!==n){near=n;hud()}
+if(auto>=0&&near===auto){enter(auto);return}
+letters.forEach((v,i)=>{if(!got.includes(i)&&dist(v)<.6){got.push(i);score+=20;hud();openBox('<b>✉ מקור חסוי · 20+ נקודות</b><aside>'+info[i]+'</aside><button class="go" onclick="closeBox()">חזרה לשטח</button>')}})
+}
+canvas.onpointerdown=e=>{if(!free())return;let x=e.offsetX,y=e.offsetY;auto=labels.findIndex(([a,b,l])=>Math.abs(x-a)<l/2&&Math.abs(y-b)<17);
+if(auto<0)auto=sites.findIndex(v=>Math.hypot(x-pt(...v,.6)[0],y-pt(...v,.6)[1])<s*.73);
+if(auto>=0){dest=sites[auto];return}
+let letter=letters.find((v,i)=>!got.includes(i)&&Math.hypot(x-pt(...v)[0],y-pt(...v)[1]+12)<21);
+let a=(x-ox)/s,b=(y-oy)*2/s;dest=letter||[(a+b)/2,(b-a)/2].map(v=>Math.max(-5.5,Math.min(5.5,v)))};
+onkeydown=e=>{if(e.code==='Escape'){if(!e.repeat)menu();return}if(!free())return;keys[e.code]=true;if(e.code==='KeyE')enter(near)};onkeyup=e=>keys[e.code]=false;onblur=()=>keys={};
+let prev=0;function frame(now){let dt=Math.min(.05,(now-prev)/1000);prev=now;t+=dt;if(free())move(dt);draw();requestAnimationFrame(frame)}
+menu();requestAnimationFrame(frame)
+</script></html>

@@ -250,6 +250,7 @@ def build(output, preview=False):
     slugs = [item["slug"] for item in lectures]
     if len(slugs) != len(set(slugs)) or not all(re.fullmatch(r"[a-z0-9]+(?:-[a-z0-9]+)*", slug) for slug in slugs):
         raise ValueError("Lecture slugs must be unique and URL-safe")
+    allowed.add("mandate/index.html")
     allowed.update(lecture_path(item) for item in lectures)
     allowed.update("docs/" + name for name in PUBLIC_PDFS)
     allowed.update("images/" + image.name for image in (ROOT / "assets/images").glob("*.png"))
@@ -263,6 +264,8 @@ def build(output, preview=False):
         if unexpected:
             raise ValueError("Unexpected files in build output; use a fresh output directory: " + ", ".join(unexpected))
     render_homepage(output)
+    (output / "mandate").mkdir(parents=True, exist_ok=True)
+    shutil.copyfile(ROOT / "mandate/index.html", output / "mandate/index.html")
     shutil.copyfile(ROOT / "assets/pages.css", output / "pages.css")
     (output / "assets/documents").mkdir(parents=True, exist_ok=True)
     shutil.copyfile(source_pdfs[-1], output / "assets/documents/cv-public.pdf")

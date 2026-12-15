@@ -40,6 +40,7 @@ def render(output):
     (output/'images').mkdir(exist_ok=True)
     for image in (ROOT/'assets/images').glob('*.png'):
         shutil.copyfile(image,output/'images'/image.name)
+    shutil.copyfile(ROOT/'assets/images/ai-va-chaverim-132.jpg',output/'images/ai-va-chaverim-132.jpg')
     for logo in ['organization-haifa.svg', 'organization-hotam.svg']:
         shutil.copyfile(ROOT/'assets/images'/logo,output/'images'/logo)
     (output/'icons').mkdir(exist_ok=True)

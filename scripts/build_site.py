@@ -254,7 +254,7 @@ def build(output, preview=False):
     allowed.update(lecture_path(item) for item in lectures)
     allowed.update("docs/" + name for name in PUBLIC_PDFS)
     allowed.update("images/" + image.name for image in (ROOT / "assets/images").glob("*.png"))
-    allowed.update({"images/organization-haifa.svg", "images/organization-hotam.svg"})
+    allowed.update({"images/organization-haifa.svg", "images/organization-hotam.svg", "images/ai-va-chaverim-132.jpg"})
     allowed.update("icons/" + icon.name for icon in (ROOT / "assets/icons").glob("*.svg"))
     if preview:
         allowed.add("review.html")  # Existing local review controls are never part of production.
